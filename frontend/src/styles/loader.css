@@ -1,0 +1,30 @@
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 30px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.loader--full-page {
+  min-height: 70vh;
+}
+
+.loader__icon {
+  color: var(--color-accent);
+  animation: loader-spin 1s linear infinite;
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader__icon {
+    animation: none;
+  }
+}

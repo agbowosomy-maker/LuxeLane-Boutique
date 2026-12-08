@@ -1,0 +1,51 @@
+.page-container {
+  width: min(100% - 40px, var(--container-width));
+  margin-inline: auto;
+}
+
+.section-spacing {
+  padding-block: var(--space-16);
+}
+
+.section-heading {
+  margin-bottom: var(--space-8);
+}
+
+.section-heading h2 {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+}
+
+.section-heading p {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.text-muted {
+  color: var(--color-text-secondary);
+}
+
+.text-accent {
+  color: var(--color-accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .page-container {
+    width: min(100% - 28px, var(--container-width));
+  }
+
+  .section-spacing {
+    padding-block: var(--space-10);
+  }
+}
