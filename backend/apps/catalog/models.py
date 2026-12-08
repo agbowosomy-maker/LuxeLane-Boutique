@@ -1,4 +1,3 @@
-
 from django.db import models
 from django.db.models import Q
 
@@ -27,6 +26,15 @@ class Brand(models.Model):
 
     website = models.URLField(
         blank=True
+    )
+
+    origin = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    is_featured = models.BooleanField(
+        default=False
     )
 
     is_active = models.BooleanField(
@@ -149,6 +157,20 @@ class Product(models.Model):
         blank=True
     )
 
+    model_fit_note = models.CharField(
+        max_length=255,
+        blank=True
+    )
+
+    care_or_ingredients = models.TextField(
+        blank=True
+    )
+
+    occasion_tag = models.CharField(
+        max_length=150,
+        blank=True
+    )
+
     external_source = models.CharField(
         max_length=100,
         null=True,
@@ -231,6 +253,14 @@ class ProductImage(models.Model):
         related_name="images"
     )
 
+    variant = models.ForeignKey(
+        "catalog.ProductVariant",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="images"
+    )
+
     image_url = models.URLField()
 
     alt_text = models.CharField(
@@ -249,6 +279,14 @@ class ProductImage(models.Model):
     class Meta:
         ordering = ["sort_order"]
 
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product"],
+                condition=models.Q(is_primary=True),
+                name="one_primary_image_per_product"
+            )
+        ]
+
     def __str__(self):
         return f"Image for {self.product.name}"
 
@@ -259,6 +297,13 @@ class ProductVariant(models.Model):
     of a product, with its own stock quantity.
     """
 
+    class VariantType(models.TextChoices):
+        SIZE = "SIZE", "Size"
+        COLOR = "COLOR", "Colour"
+        SHADE = "SHADE", "Makeup shade"
+        MATERIAL = "MATERIAL", "Material"
+        OTHER = "OTHER", "Other"
+
     product = models.ForeignKey(
         Product,
         on_delete=models.CASCADE,
@@ -268,6 +313,12 @@ class ProductVariant(models.Model):
     sku = models.CharField(
         max_length=100,
         unique=True
+    )
+
+    variant_type = models.CharField(
+        max_length=20,
+        choices=VariantType.choices,
+        default=VariantType.OTHER
     )
 
     size = models.CharField(
@@ -282,6 +333,28 @@ class ProductVariant(models.Model):
 
     shade = models.CharField(
         max_length=80,
+        blank=True
+    )
+
+    color_or_shade_name = models.CharField(
+        max_length=100,
+        blank=True
+    )
+
+    hex_code = models.CharField(
+        max_length=7,
+        blank=True
+    )
+
+    undertone = models.CharField(
+        max_length=50,
+        blank=True
+    )
+
+    price_override = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
         blank=True
     )
 

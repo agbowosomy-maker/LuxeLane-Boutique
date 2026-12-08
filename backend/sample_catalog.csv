@@ -1,0 +1,7 @@
+external_id,name,brand,category,product_type,price,currency,description,sku,size,colour,shade,hex_code,undertone,stock,image_url
+NIKE-001,Nike Air Max,Nike,Trainers,FOOTWEAR,120,USD,Classic Nike running trainers,NK-AM-38,38,Black,,,,10,https://example.com/nike-air-max.jpg
+NIKE-001,Nike Air Max,Nike,Trainers,FOOTWEAR,120,USD,Classic Nike running trainers,NK-AM-39,39,Black,,,,8,https://example.com/nike-air-max.jpg
+NIKE-001,Nike Air Max,Nike,Trainers,FOOTWEAR,120,USD,Classic Nike running trainers,NK-AM-40,40,Black,,,,0,https://example.com/nike-air-max.jpg
+FENTY-001,Fenty Gloss Bomb,Fenty Beauty,Lip Gloss,BEAUTY,25,USD,Glossy lip finish,FENTY-GLOW,,,"Fenty Glow",#D98A7C,WARM,12,https://example.com/fenty-glow.jpg
+FENTY-001,Fenty Gloss Bomb,Fenty Beauty,Lip Gloss,BEAUTY,25,USD,Glossy lip finish,FENTY-ROSE,,,"Rose Latte",#B76E72,NEUTRAL,8,https://example.com/fenty-glow.jpg
+BAG-001,Leather Crossbody Bag,Coach,Bags,BAGS,95000,NGN,Everyday leather crossbody bag,COACH-BLACK,,Black,,,,5,https://example.com/coach-bag.jpg

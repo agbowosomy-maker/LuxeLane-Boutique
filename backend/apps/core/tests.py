@@ -1,25 +1,19 @@
 from django.test import TestCase
-
-# Create your tests here.
-
-from rest_framework.test import APITestCase
 from django.urls import reverse
 
 
-class CoreAPITests(APITestCase):
+class CoreAPITests(TestCase):
 
     def test_api_root_returns_success(self):
-        response = self.client.get(reverse("api-root"))
+        response = self.client.get(reverse("core-api-root"))
 
         self.assertEqual(response.status_code, 200)
-
         self.assertEqual(
-            response.data["name"],
+            response.json()["name"],
             "LuxeLane Boutique API"
         )
-
         self.assertEqual(
-            response.data["status"],
+            response.json()["status"],
             "running"
         )
 
@@ -27,14 +21,12 @@ class CoreAPITests(APITestCase):
         response = self.client.get(reverse("health-check"))
 
         self.assertEqual(response.status_code, 200)
-
         self.assertEqual(
-            response.data["status"],
+            response.json()["status"],
             "ok"
         )
-
         self.assertEqual(
-            response.data["service"],
+            response.json()["service"],
             "LuxeLane Boutique API"
         )
 

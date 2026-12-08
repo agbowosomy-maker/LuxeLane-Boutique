@@ -14,4 +14,9 @@ urlpatterns = [
         "api/auth/",
         include("apps.accounts.urls")
     ),
+
+    path(
+        "api/catalog/",
+        include("apps.catalog.urls")
+    ),
 ]

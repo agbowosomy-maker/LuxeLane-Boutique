@@ -1,3 +1,4 @@
+
 from django.contrib import admin
 
 from .models import (
@@ -14,14 +15,21 @@ class BrandAdmin(admin.ModelAdmin):
 
     list_display = (
         "name",
-        "slug",
+        "origin",
+        "is_featured",
         "is_active",
-        "created_at",
     )
 
-    list_filter = ("is_active",)
+    list_filter = (
+        "is_featured",
+        "is_active",
+    )
 
     search_fields = ("name",)
+
+    prepopulated_fields = {
+        "slug": ("name",)
+    }
 
 
 @admin.register(Category)
@@ -37,14 +45,22 @@ class CategoryAdmin(admin.ModelAdmin):
 
     search_fields = ("name",)
 
+    prepopulated_fields = {
+        "slug": ("name",)
+    }
+
 
 class ProductImageInline(admin.TabularInline):
+
     model = ProductImage
+
     extra = 1
 
 
 class ProductVariantInline(admin.TabularInline):
+
     model = ProductVariant
+
     extra = 1
 
 
@@ -55,8 +71,8 @@ class ProductAdmin(admin.ModelAdmin):
         "name",
         "brand",
         "category",
-        "price",
         "product_type",
+        "price",
         "is_active",
         "is_featured",
     )
@@ -73,6 +89,7 @@ class ProductAdmin(admin.ModelAdmin):
         "name",
         "sku",
         "brand__name",
+        "external_id",
     )
 
     prepopulated_fields = {
@@ -83,3 +100,39 @@ class ProductAdmin(admin.ModelAdmin):
         ProductImageInline,
         ProductVariantInline,
     ]
+
+
+@admin.register(ProductImage)
+class ProductImageAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "product",
+        "is_primary",
+        "sort_order",
+    )
+
+    search_fields = (
+        "product__name",
+    )
+
+
+@admin.register(ProductVariant)
+class ProductVariantAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "product",
+        "sku",
+        "variant_type",
+        "stock_quantity",
+        "is_active",
+    )
+
+    list_filter = (
+        "variant_type",
+        "is_active",
+    )
+
+    search_fields = (
+        "sku",
+        "product__name",
+    )
