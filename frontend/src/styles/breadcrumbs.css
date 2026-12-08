@@ -1,0 +1,39 @@
+.breadcrumbs {
+  width: min(100% - 40px, var(--container-width));
+  margin: 22px auto;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.breadcrumbs li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.breadcrumbs a:hover {
+  color: var(--color-accent);
+}
+
+.breadcrumbs li:last-child {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .breadcrumbs {
+    width: calc(100% - 28px);
+    margin-block: 16px;
+  }
+
+  .breadcrumbs li {
+    font-size: 10px;
+  }
+}

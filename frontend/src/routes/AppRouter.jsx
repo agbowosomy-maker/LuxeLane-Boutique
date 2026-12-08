@@ -4,13 +4,13 @@ import RootLayout from "../layouts/RootLayout";
 import NotFound from "../pages/public/NotFound";
 import Offline from "../pages/public/Offline";
 import RoutePlaceholder from "../pages/RoutePlaceholder";
-import DesignSystemTest from "../pages/DesignSystemTest";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <RootLayout />,
     errorElement: <Offline />,
+
     children: [
       {
         index: true,
@@ -21,6 +21,7 @@ const router = createBrowserRouter([
           />
         ),
       },
+
       {
         path: "shop",
         element: (
@@ -30,15 +31,17 @@ const router = createBrowserRouter([
           />
         ),
       },
+
       {
         path: "product/:slug",
         element: (
           <RoutePlaceholder
             title="Product Details"
-            description="Product information will appear here."
+            description="Discover product details and available options."
           />
         ),
       },
+
       {
         path: "login",
         element: (
@@ -48,6 +51,7 @@ const router = createBrowserRouter([
           />
         ),
       },
+
       {
         path: "register",
         element: (
@@ -57,16 +61,109 @@ const router = createBrowserRouter([
           />
         ),
       },
+
+      {
+        path: "account",
+        element: (
+          <RoutePlaceholder
+            title="My Account"
+            description="Manage your LuxeLane account."
+          />
+        ),
+      },
+
+      {
+        path: "wishlist",
+        element: (
+          <RoutePlaceholder
+            title="My Wishlist"
+            description="Your saved products will appear here."
+          />
+        ),
+      },
+
+      {
+        path: "bag",
+        element: (
+          <RoutePlaceholder
+            title="Shopping Bag"
+            description="Your selected items will appear here."
+          />
+        ),
+      },
+
+      {
+        path: "contact",
+        element: (
+          <RoutePlaceholder
+            title="Contact Us"
+            description="Get in touch with LuxeLane."
+          />
+        ),
+      },
+
+      {
+        path: "shipping",
+        element: (
+          <RoutePlaceholder
+            title="Shipping Information"
+            description="Learn about delivery options."
+          />
+        ),
+      },
+
+      {
+        path: "returns",
+        element: (
+          <RoutePlaceholder
+            title="Returns & Exchanges"
+            description="Information about returns and exchanges."
+          />
+        ),
+      },
+
+      {
+        path: "faq",
+        element: (
+          <RoutePlaceholder
+            title="Frequently Asked Questions"
+            description="Answers to common customer questions."
+          />
+        ),
+      },
+
+      {
+        path: "privacy",
+        element: (
+          <RoutePlaceholder
+            title="Privacy Policy"
+            description="How LuxeLane handles customer information."
+          />
+        ),
+      },
+
+      {
+        path: "terms",
+        element: (
+          <RoutePlaceholder
+            title="Terms & Conditions"
+            description="The terms governing the use of LuxeLane."
+          />
+        ),
+      },
+
       {
         path: "offline",
         element: <Offline />,
       },
+
       {
         path: "*",
         element: <NotFound />,
       },
     ],
   },
+
   {
     path: "/admin",
     element: (
@@ -76,10 +173,6 @@ const router = createBrowserRouter([
       />
     ),
   },
-  {
-  index: true,
-  element: <DesignSystemTest />,
-},
 ]);
 
 export default router;

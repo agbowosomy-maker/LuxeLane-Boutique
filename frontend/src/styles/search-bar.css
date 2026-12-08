@@ -1,0 +1,123 @@
+.search-bar {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+}
+
+.search-bar__form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  transition: border-color var(--transition-fast);
+}
+
+.search-bar__form:focus-within {
+  border-color: var(--color-accent);
+}
+
+.search-bar__form input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 12px;
+}
+
+.search-bar__form input::placeholder {
+  color: #99918B;
+}
+
+.search-bar__clear,
+.search-bar__submit {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.search-bar__clear:hover,
+.search-bar__submit:hover {
+  color: var(--color-accent);
+}
+
+.search-bar__dropdown {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-medium);
+}
+
+.search-bar__heading {
+  margin-bottom: 10px;
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+
+.search-bar__message {
+  margin: 0;
+  padding: 10px 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.search-bar__message--error {
+  color: var(--color-accent-beauty);
+}
+
+.search-bar__result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  text-align: left;
+}
+
+.search-bar__result:last-child {
+  border-bottom: 0;
+}
+
+.search-bar__result-name {
+  overflow: hidden;
+  color: var(--color-primary);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-bar__result-price {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.search-bar__result:hover .search-bar__result-name {
+  color: var(--color-accent);
+}
+
+@media (max-width: 640px) {
+  .search-bar {
+    max-width: none;
+  }
+}
