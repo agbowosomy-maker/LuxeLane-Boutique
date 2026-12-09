@@ -1,0 +1,56 @@
+.back-in-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 23px;
+  padding: 20px;
+  border: 1px solid #E5DFD7;
+  background: #FFFFFF;
+}
+
+.back-in-stock h3 {
+  margin: 8px 0;
+  font-family: "Playfair Display", serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.back-in-stock p {
+  color: #6E655F;
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.back-in-stock input {
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid #E5DFD7;
+  background: #FAF8F5;
+  color: #181512;
+  font-family: "Inter", sans-serif;
+  font-size: 0.78rem;
+}
+
+.back-in-stock button {
+  min-height: 46px;
+  border: 0;
+  background: #181512;
+  color: #FFFFFF;
+  font-family: "Inter", sans-serif;
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.back-in-stock button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.back-in-stock__success {
+  color: #2E6F40 !important;
+}
+
+.back-in-stock__error {
+  color: #A8383B !important;
+}

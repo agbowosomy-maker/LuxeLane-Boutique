@@ -8,6 +8,7 @@ from .models import (
     Product,
     ProductImage,
     ProductVariant,
+    BackInStockAlert,
 )
 
 
@@ -232,3 +233,44 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             validated_data["slug"] = slug
 
         return super().create(validated_data)
+
+
+class BackInStockAlertSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = BackInStockAlert
+
+        fields = [
+            "id",
+            "product",
+            "variant",
+            "email",
+            "created_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+        ]
+
+    def validate(self, attrs):
+
+        product = attrs["product"]
+        variant = attrs.get("variant")
+
+        if not product.is_active:
+            raise serializers.ValidationError(
+                "This product is currently unavailable."
+            )
+
+        if variant and variant.product_id != product.id:
+            raise serializers.ValidationError(
+                "The selected variant does not belong to this product."
+            )
+
+        if variant and variant.stock_quantity > 0:
+            raise serializers.ValidationError(
+                "This variant is already in stock."
+            )
+
+        return attrs

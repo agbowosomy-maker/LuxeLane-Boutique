@@ -1,0 +1,151 @@
+.product-gallery {
+  min-width: 0;
+}
+
+.product-gallery__main {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #F1ECE6;
+}
+
+.product-gallery__main-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-gallery__zoom,
+.product-gallery__arrow {
+  position: absolute;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  color: #181512;
+  cursor: pointer;
+}
+
+.product-gallery__zoom {
+  right: 17px;
+  bottom: 17px;
+}
+
+.product-gallery__arrow {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.product-gallery__arrow--left {
+  left: 13px;
+}
+
+.product-gallery__arrow--right {
+  right: 13px;
+}
+
+.product-gallery__thumbnails {
+  display: flex;
+  gap: 11px;
+  margin-top: 13px;
+  overflow-x: auto;
+}
+
+.product-gallery__thumbnail {
+  width: 75px;
+  height: 90px;
+  flex: 0 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background: #F1ECE6;
+  cursor: pointer;
+}
+
+.product-gallery__thumbnail--active {
+  border-color: #B8864B;
+}
+
+.product-gallery__thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-gallery__placeholder {
+  display: grid;
+  aspect-ratio: 4 / 5;
+  place-items: center;
+  background: #F1ECE6;
+  color: #6E655F;
+  font-family: "Playfair Display", serif;
+  font-size: 2rem;
+}
+
+.product-lightbox {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  padding: 55px;
+  background: rgba(24, 21, 18, 0.96);
+}
+
+.product-lightbox > img {
+  max-width: min(75vw, 800px);
+  max-height: 85vh;
+  object-fit: contain;
+}
+
+.product-lightbox__close,
+.product-lightbox__arrow {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #181512;
+  cursor: pointer;
+}
+
+.product-lightbox__close {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+}
+
+@media (max-width: 600px) {
+  .product-gallery__main {
+    aspect-ratio: 4 / 4.5;
+  }
+
+  .product-gallery__thumbnail {
+    width: 64px;
+    height: 77px;
+  }
+
+  .product-lightbox {
+    gap: 7px;
+    padding: 20px;
+  }
+
+  .product-lightbox > img {
+    max-width: 75vw;
+  }
+
+  .product-lightbox__arrow {
+    width: 35px;
+    height: 35px;
+  }
+}

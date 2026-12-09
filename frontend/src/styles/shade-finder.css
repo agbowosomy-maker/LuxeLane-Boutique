@@ -1,0 +1,80 @@
+.shade-finder {
+  margin-block: 26px;
+  padding: 20px;
+  border: 1px solid #E5DFD7;
+  background: #FFFFFF;
+}
+
+.shade-finder__heading h3 {
+  margin: 8px 0;
+  font-family: "Playfair Display", serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.shade-finder__heading p {
+  color: #6E655F;
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.shade-finder > label {
+  display: block;
+  margin-block: 17px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.shade-finder select {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 11px;
+  border: 1px solid #E5DFD7;
+  background: #FAF8F5;
+  color: #181512;
+  font-family: "Inter", sans-serif;
+}
+
+.shade-finder__results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.shade-finder__shade {
+  display: flex;
+  min-height: 57px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px;
+  border: 1px solid #E5DFD7;
+  background: #FFFFFF;
+  color: #181512;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shade-finder__shade > span:nth-child(2) {
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.shade-finder__shade small {
+  margin-left: auto;
+  color: #6E655F;
+  font-size: 0.58rem;
+}
+
+.shade-finder__swatch {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+  border: 1px solid #E5DFD7;
+  border-radius: 50%;
+}
+
+.shade-finder__results > p {
+  color: #6E655F;
+  font-size: 0.76rem;
+}

@@ -6,6 +6,7 @@ import Offline from "../pages/public/Offline";
 import RoutePlaceholder from "../pages/RoutePlaceholder";
 import HomePage from "../pages/public/HomePage";
 import ShopPage from "../pages/public/ShopPage";
+import ProductDetailPage from "../pages/public/ProductDetailPage";
 
 const router = createBrowserRouter([
   {
@@ -25,13 +26,9 @@ const router = createBrowserRouter([
       },
 
       {
+        // Replaced the placeholder with the real page here
         path: "product/:slug",
-        element: (
-          <RoutePlaceholder
-            title="Product Details"
-            description="Discover product details and available options."
-          />
-        ),
+        element: <ProductDetailPage />,
       },
 
       {

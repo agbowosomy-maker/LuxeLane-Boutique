@@ -1,6 +1,7 @@
-
-from rest_framework import viewsets
+from rest_framework import viewsets, status
+from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
@@ -11,6 +12,7 @@ from .models import (
     Product,
     ProductImage,
     ProductVariant,
+    BackInStockAlert,
 )
 
 from .serializers import (
@@ -20,6 +22,7 @@ from .serializers import (
     ProductDetailSerializer,
     ProductImageSerializer,
     ProductVariantSerializer,
+    BackInStockAlertSerializer,
 )
 
 from .filters import ProductFilter
@@ -160,3 +163,45 @@ class ProductVariantViewSet(viewsets.ModelViewSet):
             )
 
         return queryset
+
+
+class BackInStockAlertCreateView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = BackInStockAlertSerializer(
+            data=request.data
+        )
+        serializer.is_valid(raise_exception=True)
+
+        product = serializer.validated_data["product"]
+        variant = serializer.validated_data.get("variant")
+        email = serializer.validated_data["email"]
+
+        existing_alert = BackInStockAlert.objects.filter(
+            product=product,
+            variant=variant,
+            email__iexact=email,
+            is_notified=False,
+        ).first()
+
+        if existing_alert:
+            return Response(
+                {
+                    "message": (
+                        "You already have an active alert "
+                        "for this product."
+                    )
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        serializer.save()
+
+        return Response(
+            {
+                "message": "Alert created successfully.",
+                "data": serializer.data
+            },
+            status=status.HTTP_201_CREATED,
+        )

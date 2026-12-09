@@ -1,0 +1,29 @@
+.complete-the-look {
+  width: min(1440px, calc(100% - 64px));
+  margin: 95px auto 0;
+  padding-top: 55px;
+  border-top: 1px solid #E5DFD7;
+}
+
+.complete-the-look__heading {
+  margin-bottom: 30px;
+}
+
+.complete-the-look__heading h2 {
+  margin: 10px 0;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 500;
+}
+
+.complete-the-look__heading p {
+  color: #6E655F;
+  font-size: 0.83rem;
+}
+
+@media (max-width: 600px) {
+  .complete-the-look {
+    width: calc(100% - 36px);
+    margin-top: 65px;
+  }
+}

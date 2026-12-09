@@ -1,3 +1,4 @@
+from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from .views import (
@@ -6,6 +7,7 @@ from .views import (
     ProductViewSet,
     ProductImageViewSet,
     ProductVariantViewSet,
+    BackInStockAlertCreateView,
 )
 
 
@@ -42,4 +44,11 @@ router.register(
 )
 
 
-urlpatterns = router.urls
+urlpatterns = [
+    path(
+        "back-in-stock/",
+        BackInStockAlertCreateView.as_view(),
+        name="back-in-stock-alert",
+    ),
+    path("", include(router.urls)),
+]

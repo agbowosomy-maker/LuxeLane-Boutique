@@ -1,0 +1,44 @@
+.product-information {
+  margin-top: 30px;
+  border-top: 1px solid #E5DFD7;
+}
+
+.product-information details {
+  border-bottom: 1px solid #E5DFD7;
+}
+
+.product-information summary {
+  position: relative;
+  padding: 19px 25px 19px 0;
+  color: #181512;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.product-information summary::-webkit-details-marker {
+  display: none;
+}
+
+.product-information summary::after {
+  position: absolute;
+  right: 4px;
+  content: "+";
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.product-information details[open] summary::after {
+  content: "−";
+}
+
+.product-information__content {
+  padding: 0 0 18px;
+}
+
+.product-information__content p {
+  color: #6E655F;
+  font-size: 0.78rem;
+  line-height: 1.9;
+}

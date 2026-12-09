@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
@@ -394,3 +395,41 @@ class ProductVariant(models.Model):
 
     def __str__(self):
         return f"{self.product.name} - {self.sku}"
+
+
+class BackInStockAlert(models.Model):
+    product = models.ForeignKey(
+        "catalog.Product",
+        on_delete=models.CASCADE,
+        related_name="back_in_stock_alerts",
+    )
+
+    variant = models.ForeignKey(
+        "catalog.ProductVariant",
+        on_delete=models.CASCADE,
+        related_name="back_in_stock_alerts",
+        null=True,
+        blank=True,
+    )
+
+    email = models.EmailField()
+
+    is_notified = models.BooleanField(
+        default=False
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+        indexes = [
+            models.Index(
+                fields=["product", "variant", "is_notified"]
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.email} - {self.product.name}"
