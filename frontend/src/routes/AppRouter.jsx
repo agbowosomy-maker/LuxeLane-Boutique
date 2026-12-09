@@ -5,6 +5,7 @@ import NotFound from "../pages/public/NotFound";
 import Offline from "../pages/public/Offline";
 import RoutePlaceholder from "../pages/RoutePlaceholder";
 import HomePage from "../pages/public/HomePage";
+import ShopPage from "../pages/public/ShopPage";
 
 const router = createBrowserRouter([
   {
@@ -15,22 +16,12 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: (
-          <RoutePlaceholder
-            title="LuxeLane Boutique"
-            description="Your destination for fashion, beauty and more."
-          />
-        ),
+        element: <HomePage />,
       },
 
       {
         path: "shop",
-        element: (
-          <RoutePlaceholder
-            title="Shop All"
-            description="Discover the LuxeLane collection."
-          />
-        ),
+        element: <ShopPage />,
       },
 
       {
@@ -174,10 +165,6 @@ const router = createBrowserRouter([
       />
     ),
   },
-  {
-  path: "/",
-  element: <HomePage />,
-}
 ]);
 
 export default router;

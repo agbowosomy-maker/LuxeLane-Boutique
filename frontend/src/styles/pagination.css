@@ -1,0 +1,36 @@
+.shop-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 55px;
+}
+
+.shop-pagination button {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #E5DFD7;
+  background: #FFFFFF;
+  color: #181512;
+  font-family: "Inter", sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.shop-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.shop-pagination__pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shop-pagination .shop-pagination__page--active {
+  border-color: #181512;
+  background: #181512;
+  color: #FFFFFF;
+}

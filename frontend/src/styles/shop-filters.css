@@ -1,0 +1,86 @@
+.shop-filters {
+  width: 100%;
+}
+
+.shop-filters__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #E5DFD7;
+}
+
+.shop-filters__heading h2 {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.shop-filters__heading button {
+  border: 0;
+  background: none;
+  color: #A8383B;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shop-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block: 21px;
+  border-bottom: 1px solid #E5DFD7;
+}
+
+.shop-filter-group > label {
+  color: #181512;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.shop-filter-group select,
+.shop-filter-group input[type="text"],
+.shop-filter-group input[type="number"] {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid #E5DFD7;
+  border-radius: 0;
+  outline: none;
+  background: #FFFFFF;
+  color: #181512;
+  font-family: "Inter", sans-serif;
+  font-size: 0.76rem;
+}
+
+.shop-filter-group select:focus,
+.shop-filter-group input:focus {
+  border-color: #B8864B;
+}
+
+.shop-filter-group__price {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.shop-filter-group--checkbox {
+  gap: 15px;
+}
+
+.shop-filter-group--checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #6E655F;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.shop-filter-group--checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: #181512;
+}
