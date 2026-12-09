@@ -187,6 +187,14 @@ class Product(models.Model):
         default=True
     )
 
+    is_new_arrival = models.BooleanField(
+        default=False
+    )
+
+    is_trending = models.BooleanField(
+        default=False
+    )
+
     is_featured = models.BooleanField(
         default=False
     )

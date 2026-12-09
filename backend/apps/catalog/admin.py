@@ -1,4 +1,3 @@
-
 from django.contrib import admin
 
 from .models import (
@@ -74,6 +73,8 @@ class ProductAdmin(admin.ModelAdmin):
         "product_type",
         "price",
         "is_active",
+        "is_new_arrival",
+        "is_trending",
         "is_featured",
     )
 
@@ -82,6 +83,8 @@ class ProductAdmin(admin.ModelAdmin):
         "category",
         "product_type",
         "is_active",
+        "is_new_arrival",
+        "is_trending",
         "is_featured",
     )
 

@@ -4,6 +4,7 @@ import RootLayout from "../layouts/RootLayout";
 import NotFound from "../pages/public/NotFound";
 import Offline from "../pages/public/Offline";
 import RoutePlaceholder from "../pages/RoutePlaceholder";
+import HomePage from "../pages/public/HomePage";
 
 const router = createBrowserRouter([
   {
@@ -173,6 +174,10 @@ const router = createBrowserRouter([
       />
     ),
   },
+  {
+  path: "/",
+  element: <HomePage />,
+}
 ]);
 
 export default router;

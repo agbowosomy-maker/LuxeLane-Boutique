@@ -1,4 +1,3 @@
-
 import django_filters
 
 from .models import Product
@@ -51,6 +50,18 @@ class ProductFilter(django_filters.FilterSet):
         lookup_expr="lte"
     )
 
+    is_new_arrival = django_filters.BooleanFilter(
+        field_name="is_new_arrival"
+    )
+
+    is_trending = django_filters.BooleanFilter(
+        field_name="is_trending"
+    )
+
+    is_featured = django_filters.BooleanFilter(
+        field_name="is_featured"
+    )
+
     class Meta:
         model = Product
 
@@ -64,6 +75,9 @@ class ProductFilter(django_filters.FilterSet):
             "occasion",
             "min_price",
             "max_price",
+            "is_new_arrival",
+            "is_trending",
+            "is_featured",
         ]
 
     @property
