@@ -17,9 +17,14 @@ import {
 
 import api from "../services/api";
 import SearchBar from "./SearchBar";
+import useCart from "../hooks/useCart";
+import CartDrawer from "../components/cart/CartDrawer";
 import "../styles/header.css";
 
+
 function Header() {
+  const { cart, openDrawer } = useCart(); // <--- ADDED HOOK
+
   const [categories, setCategories] = useState([]);
   const [menuRoute, setMenuRoute] = useState(null);
   const [searchRoute, setSearchRoute] = useState(null);
@@ -130,14 +135,20 @@ function Header() {
             <span className="site-header__counter">0</span>
           </Link>
 
-          <Link
-            to="/bag"
+          {/* <--- REPLACED PLACEHOLDER BAG ICON WITH REAL BUTTON ---> */}
+          <button
+            type="button"
             className="site-header__icon"
-            aria-label="Shopping bag, 0 items"
+            onClick={openDrawer}
+            aria-label={`Open shopping bag, ${cart?.item_count || 0} items`}
           >
             <ShoppingBag size={20} />
-            <span className="site-header__counter">0</span>
-          </Link>
+            {(cart?.item_count || 0) > 0 && (
+              <span className="site-header__counter">
+                {cart.item_count > 99 ? "99+" : cart.item_count}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
@@ -256,6 +267,9 @@ function Header() {
           aria-label="Close navigation menu"
         />
       )}
+      
+      {/* <--- ADDED DRAWER HERE ---> */}
+      <CartDrawer />
     </header>
   );
 }

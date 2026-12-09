@@ -7,6 +7,7 @@ import RoutePlaceholder from "../pages/RoutePlaceholder";
 import HomePage from "../pages/public/HomePage";
 import ShopPage from "../pages/public/ShopPage";
 import ProductDetailPage from "../pages/public/ProductDetailPage";
+import BagPage from "../pages/public/BagPage";
 
 const router = createBrowserRouter([
   {
@@ -26,7 +27,6 @@ const router = createBrowserRouter([
       },
 
       {
-        // Replaced the placeholder with the real page here
         path: "product/:slug",
         element: <ProductDetailPage />,
       },
@@ -72,13 +72,9 @@ const router = createBrowserRouter([
       },
 
       {
+        // Replaced the Bag placeholder with the real page here
         path: "bag",
-        element: (
-          <RoutePlaceholder
-            title="Shopping Bag"
-            description="Your selected items will appear here."
-          />
-        ),
+        element: <BagPage />,
       },
 
       {
@@ -164,4 +160,4 @@ const router = createBrowserRouter([
   },
 ]);
 
-export default router;
+export default router;  

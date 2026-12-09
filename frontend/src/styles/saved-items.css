@@ -1,0 +1,31 @@
+.saved-items {
+  margin-top: 55px;
+}
+
+.saved-items h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading);
+  font-weight: 500;
+}
+
+.saved-items__item {
+  margin-top: 15px;
+}
+
+.saved-items__actions {
+  display: flex;
+  gap: 16px;
+  margin-left: 100px;
+}
+
+.saved-items__actions button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-secondary);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}

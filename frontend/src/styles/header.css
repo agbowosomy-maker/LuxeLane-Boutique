@@ -154,6 +154,31 @@
   background: var(--color-background);
 }
 
+.header__bag-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.header__bag-count {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 50%;
+  background: var(--color-rose);
+  color: white;
+  font-size: 0.65rem;
+}
+
 .mobile-only,
 .mobile-navigation {
   display: none;

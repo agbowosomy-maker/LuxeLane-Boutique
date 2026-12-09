@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import api from "../../services/api";
 import formatCurrency from "../../utils/formatCurrency";
 import { addRecentlyViewed } from "../../utils/recentlyViewed";
+import useCart from "../../hooks/useCart"; // <--- ADDED
 
 import ProductGallery from "../../components/product/ProductGallery";
 import VariantSelector from "../../components/product/VariantSelector";
@@ -18,6 +19,11 @@ import "../../styles/product-detail.css";
 
 function ProductDetailPage() {
   const { slug } = useParams();
+  
+  // <--- ADDED CART HOOK AND STATE ---
+  const { addToCart } = useCart();
+  const [addingToCart, setAddingToCart] = useState(false);
+  const [cartMessage, setCartMessage] = useState("");
 
   const [product, setProduct] = useState(null);
   const [selections, setSelections] = useState({});
@@ -183,6 +189,36 @@ function ProductDetailPage() {
     isOutOfStock &&
     (!hasVariants || selectedVariant);
 
+  // <--- ADDED HANDLER ---
+  const handleAddToBag = async () => {
+    if (!product) return;
+
+    if (hasVariants && !selectedVariant) {
+      setCartMessage("Please select an available option first.");
+      return;
+    }
+
+    if (stockQuantity < 1) {
+      setCartMessage("This option is currently unavailable.");
+      return;
+    }
+
+    setAddingToCart(true);
+    setCartMessage("");
+
+    const result = await addToCart(
+      product,
+      selectedVariant,
+      1
+    );
+
+    if (!result.success) {
+      setCartMessage(result.message);
+    }
+
+    setAddingToCart(false);
+  };
+
   return (
     <main className="product-detail-page">
       <div className="product-detail-breadcrumb">
@@ -301,21 +337,30 @@ function ProductDetailPage() {
             />
           )}
 
+          {/* <--- REPLACED PLACEHOLDER BUTTON ---> */}
           <button
             type="button"
-            className="product-detail-add-button"
-            disabled
-            title="Shopping bag functionality is being implemented in Phase 11."
+            className="product-detail__add-button"
+            onClick={handleAddToBag}
+            disabled={
+              addingToCart ||
+              !product ||
+              (hasVariants && !selectedVariant) ||
+              stockQuantity < 1
+            }
           >
-            {isOutOfStock
-              ? "Currently unavailable"
-              : "Add to bag — coming in Phase 11"}
+            {addingToCart
+              ? "Adding..."
+              : stockQuantity < 1
+                ? "Currently unavailable"
+                : "Add to bag"}
           </button>
 
-          <p className="product-detail-phase-note">
-            Shopping bag and checkout functionality will be connected
-            in the next development phase.
-          </p>
+          {cartMessage && (
+            <p className="product-detail__cart-message" role="alert">
+              {cartMessage}
+            </p>
+          )}
 
           <ProductInformation product={product} />
         </div>

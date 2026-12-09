@@ -50,9 +50,12 @@ INSTALLED_APPS = [
     "apps.core.apps.CoreConfig",
     "apps.accounts.apps.AccountsConfig",
     "apps.catalog.apps.CatalogConfig",
+    "apps.cart.apps.CartConfig"
 ]
 
 AUTH_USER_MODEL = "accounts.User"
+
+FREE_DELIVERY_THRESHOLD = 100000
 
 
 # --------------------------------------------------
