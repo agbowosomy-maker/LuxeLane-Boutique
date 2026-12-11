@@ -56,3 +56,26 @@
   font-size: 0.75rem;
   line-height: 1.6;
 }
+
+.cart-summary__discount {
+  color: var(--color-success);
+}
+
+.bag-page__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.bag-page__promotions {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+@media (max-width: 850px) {
+  .bag-page__sidebar {
+    width: 100%;
+  }
+}

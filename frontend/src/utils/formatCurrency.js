@@ -13,4 +13,4 @@ export function formatCurrency(amount) {
   }).format(value);
 }
 
-export default formatCurrency;
+// ❌ REMOVED: export default formatCurrency; 

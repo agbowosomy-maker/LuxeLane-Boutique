@@ -1,7 +1,7 @@
 import uuid
 from decimal import Decimal
-from django.conf import settings
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Prefetch
 from rest_framework import status
@@ -9,7 +9,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Cart, CartItem
+from .models import Cart, CartItem, Coupon 
 from .serializers import (
     AddCartItemSerializer,
     CartItemSerializer,
@@ -21,6 +21,7 @@ from .services import (
     get_or_create_user_cart,
     merge_guest_cart,
 )
+from .promotion_services import validate_coupon, calculate_coupon_discount 
 
 
 def get_request_cart(request):
@@ -38,6 +39,24 @@ def get_request_cart(request):
         return Cart.objects.filter(guest_token=token).first()
 
     return None
+
+
+def calculate_cart_subtotal(cart):
+    subtotal = Decimal("0.00")
+
+    items = cart.items.filter(
+        saved_for_later=False
+    ).select_related("product", "variant")
+
+    for item in items:
+        price = item.product.price
+
+        if item.variant and item.variant.price_override is not None:
+            price = item.variant.price_override
+
+        subtotal += Decimal(str(price)) * item.quantity
+
+    return subtotal
 
 
 def cart_response(cart):
@@ -71,18 +90,68 @@ def cart_response(cart):
         subtotal += price * item.quantity
         item_count += item.quantity
 
+    coupon_discount = Decimal("0.00")
+    coupon_code = None
+
+    if cart.applied_coupon:
+        try:
+            coupon_discount = validate_coupon(
+                cart.applied_coupon,
+                subtotal,
+                cart.user,
+            )
+            coupon_code = cart.applied_coupon.code
+        except ValueError:
+            cart.applied_coupon = None
+            cart.save(update_fields=["applied_coupon", "updated_at"])
+            coupon_discount = Decimal("0.00")
+
+    points_discount = Decimal("0.00")
+
+    if cart.user_id and cart.points_to_redeem:
+        from apps.loyalty.services import calculate_points_discount
+
+        try:
+            points_discount = calculate_points_discount(
+                cart.user,
+                cart.points_to_redeem,
+                subtotal - coupon_discount,
+            )
+        except ValueError:
+            cart.points_to_redeem = 0
+            cart.save(update_fields=[
+                "points_to_redeem",
+                "updated_at",
+            ])
+
+    gift_wrap_fee = (
+        Decimal(str(getattr(settings, "GIFT_WRAP_FEE", 2000)))
+        if cart.gift_wrap else Decimal("0.00")
+    )
+
+    discount_total = min(
+        subtotal,
+        coupon_discount + points_discount,
+    )
+
+    estimated_total = (
+        subtotal - discount_total + gift_wrap_fee
+    )
+    
+    delivery_qualifying_total = subtotal - discount_total
+
     free_delivery_threshold = Decimal(
         str(getattr(settings, "FREE_DELIVERY_THRESHOLD", 100000))
     )
 
     remaining = max(
         Decimal("0.00"),
-        free_delivery_threshold - subtotal,
+        free_delivery_threshold - delivery_qualifying_total,
     )
 
     progress = min(
         100,
-        int((subtotal / free_delivery_threshold) * 100)
+        int((delivery_qualifying_total / free_delivery_threshold) * 100)
         if free_delivery_threshold > 0 else 100,
     )
 
@@ -96,6 +165,15 @@ def cart_response(cart):
         "free_delivery_threshold": str(free_delivery_threshold),
         "remaining_for_free_delivery": str(remaining),
         "free_delivery_progress": progress,
+        "coupon_code": coupon_code,
+        "coupon_discount": str(coupon_discount),
+        "points_to_redeem": cart.points_to_redeem,
+        "points_discount": str(points_discount),
+        "gift_wrap": cart.gift_wrap,
+        "gift_message": cart.gift_message,
+        "gift_wrap_fee": str(gift_wrap_fee),
+        "discount_total": str(discount_total),
+        "estimated_total": str(estimated_total),
     }
 
 
@@ -309,3 +387,189 @@ class MergeGuestCartView(APIView):
         cart = merge_guest_cart(request.user, token)
 
         return Response(cart_response(cart))
+
+
+class ApplyCouponView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        cart = get_request_cart(request)
+
+        if not cart:
+            return Response(
+                {"detail": "Your shopping bag is empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        code = str(request.data.get("code", "")).strip().upper()
+
+        if not code:
+            return Response(
+                {"detail": "Enter a coupon code."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            coupon = Coupon.objects.get(code=code)
+        except Coupon.DoesNotExist:
+            return Response(
+                {"detail": "This coupon code is not recognised."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        subtotal = calculate_cart_subtotal(cart)
+
+        try:
+            discount = validate_coupon(
+                coupon,
+                subtotal,
+                request.user,
+            )
+        except ValueError as error:
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cart.applied_coupon = coupon
+        cart.save(update_fields=["applied_coupon", "updated_at"])
+
+        return Response({
+            "message": "Coupon applied successfully.",
+            "coupon_code": coupon.code,
+            "discount": str(discount),
+            "cart": cart_response(cart),
+        })
+
+
+class RemoveCouponView(APIView):
+    permission_classes = [AllowAny]
+
+    def delete(self, request):
+        cart = get_request_cart(request)
+
+        if not cart:
+            return Response(
+                {"detail": "Cart not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        cart.applied_coupon = None
+        cart.save(update_fields=["applied_coupon", "updated_at"])
+
+        return Response({
+            "message": "Coupon removed.",
+            "cart": cart_response(cart),
+        })
+
+
+class GiftOptionsView(APIView):
+    permission_classes = [AllowAny]
+
+    def patch(self, request):
+        cart = get_request_cart(request)
+
+        if not cart:
+            return Response(
+                {"detail": "Cart not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        gift_wrap = request.data.get("gift_wrap")
+
+        if not isinstance(gift_wrap, bool):
+            return Response(
+                {"detail": "gift_wrap must be true or false."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        gift_message = str(
+            request.data.get("gift_message", "")
+        ).strip()
+
+        if len(gift_message) > 300:
+            return Response(
+                {"detail": "Gift messages cannot exceed 300 characters."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not gift_wrap:
+            gift_message = ""
+
+        cart.gift_wrap = gift_wrap
+        cart.gift_message = gift_message
+
+        cart.save(update_fields=[
+            "gift_wrap",
+            "gift_message",
+            "updated_at",
+        ])
+
+        return Response({
+            "message": "Gift options updated.",
+            "cart": cart_response(cart),
+        })
+
+
+class RedeemPointsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        cart = get_or_create_user_cart(request.user)
+
+        try:
+            points = int(request.data.get("points", 0))
+        except (TypeError, ValueError):
+            return Response(
+                {"detail": "Enter a valid number of points."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if points < 0:
+            return Response(
+                {"detail": "Points cannot be negative."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        from apps.loyalty.services import calculate_points_discount
+
+        subtotal = calculate_cart_subtotal(cart)
+        coupon_discount = Decimal("0.00")
+
+        if cart.applied_coupon:
+            try:
+                coupon_discount = validate_coupon(
+                    cart.applied_coupon,
+                    subtotal,
+                    request.user,
+                )
+            except ValueError:
+                cart.applied_coupon = None
+
+        eligible_subtotal = max(
+            Decimal("0.00"),
+            subtotal - coupon_discount,
+        )
+
+        try:
+            calculate_points_discount(
+                request.user,
+                points,
+                eligible_subtotal,
+            )
+        except ValueError as error:
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        cart.points_to_redeem = points
+        cart.save(update_fields=[
+            "points_to_redeem",
+            "updated_at",
+        ])
+
+        return Response({
+            "message": "Reward points updated.",
+            "cart": cart_response(cart),
+        })

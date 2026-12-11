@@ -6,7 +6,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from .models import LoyaltyAccount
+from apps.loyalty.models import LoyaltyAccount
 
 
 User = get_user_model()
@@ -97,7 +97,8 @@ class RegisterSerializer(serializers.ModelSerializer):
             **validated_data
         )
 
-        LoyaltyAccount.objects.create(
+        # Automatically create the customer's loyalty account.
+        LoyaltyAccount.objects.get_or_create(
             user=user
         )
 

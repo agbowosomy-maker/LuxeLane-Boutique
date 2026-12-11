@@ -6,7 +6,7 @@ from rest_framework.test import APITestCase
 
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import LoyaltyAccount
+from apps.loyalty.models import LoyaltyAccount
 
 
 User = get_user_model()

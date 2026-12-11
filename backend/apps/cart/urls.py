@@ -8,6 +8,10 @@ from .views import (
     SaveForLaterView,
     MoveToBagView,
     MergeGuestCartView,
+    ApplyCouponView,
+    RemoveCouponView,
+    GiftOptionsView,
+    RedeemPointsView,
 )
 
 urlpatterns = [
@@ -34,4 +38,24 @@ urlpatterns = [
         name="cart-move-to-bag",
     ),
     path("merge/", MergeGuestCartView.as_view(), name="cart-merge"),
+    path(
+        "redeem-points/",
+        RedeemPointsView.as_view(),
+        name="cart-redeem-points",
+    ),
+    path(
+        "apply-coupon/",
+        ApplyCouponView.as_view(),
+        name="cart-apply-coupon",
+    ),
+    path(
+        "remove-coupon/",
+        RemoveCouponView.as_view(),
+        name="cart-remove-coupon",
+    ),
+    path(
+        "gift-options/",
+        GiftOptionsView.as_view(),
+        name="cart-gift-options",
+    ),
 ]

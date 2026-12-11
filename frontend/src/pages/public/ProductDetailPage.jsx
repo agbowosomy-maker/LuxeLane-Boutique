@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 
 import api from "../../services/api";
-import formatCurrency from "../../utils/formatCurrency";
+import { formatCurrency } from "../../utils/formatCurrency";
 import { addRecentlyViewed } from "../../utils/recentlyViewed";
 import useCart from "../../hooks/useCart"; // <--- ADDED
 

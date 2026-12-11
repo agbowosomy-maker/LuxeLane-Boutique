@@ -1,0 +1,87 @@
+.coupon-form {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.coupon-form h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 15px;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.coupon-form form {
+  display: flex;
+  gap: 8px;
+}
+
+.coupon-form input {
+  flex: 1;
+  min-width: 0;
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.coupon-form form button,
+.coupon-form__applied button {
+  border: 0;
+  background: var(--color-dark);
+  color: white;
+  cursor: pointer;
+}
+
+.coupon-form form button {
+  padding: 0 17px;
+  font-size: 0.82rem;
+}
+
+.coupon-form form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.coupon-form__applied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: var(--color-sand);
+}
+
+.coupon-form__applied div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coupon-form__applied strong {
+  letter-spacing: 0.08em;
+}
+
+.coupon-form__applied span {
+  color: var(--color-secondary);
+  font-size: 0.76rem;
+}
+
+.coupon-form__applied button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+
+.coupon-form__message {
+  margin: 10px 0 0;
+  color: var(--color-secondary);
+  font-size: 0.78rem;
+}

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import User, LoyaltyAccount
+from .models import User
 
 
 @admin.register(User)
@@ -77,18 +77,3 @@ class CustomUserAdmin(UserAdmin):
         "groups",
         "user_permissions",
     )
-
-
-@admin.register(LoyaltyAccount)
-class LoyaltyAccountAdmin(admin.ModelAdmin):
-
-    list_display = (
-        "user",
-        "points_balance",
-        "tier",
-        "created_at",
-    )
-
-    list_filter = ("tier",)
-
-    search_fields = ("user__email",)

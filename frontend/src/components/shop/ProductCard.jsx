@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
-import formatCurrency from "../../utils/formatCurrency";
+import { formatCurrency } from "../../utils/formatCurrency";
 import {
   getProductImage,
   getProductBrand,

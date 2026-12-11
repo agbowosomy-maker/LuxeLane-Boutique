@@ -50,13 +50,19 @@ INSTALLED_APPS = [
     "apps.core.apps.CoreConfig",
     "apps.accounts.apps.AccountsConfig",
     "apps.catalog.apps.CatalogConfig",
-    "apps.cart.apps.CartConfig"
+    "apps.cart.apps.CartConfig",
+    "apps.loyalty.apps.LoyaltyConfig"
 ]
 
 AUTH_USER_MODEL = "accounts.User"
 
 FREE_DELIVERY_THRESHOLD = 100000
 
+GIFT_WRAP_FEE = 2000
+
+LOYALTY_POINTS_PER_NAIRA = 0.001
+LOYALTY_POINT_VALUE_NGN = 10
+LOYALTY_MAX_REDEMPTION_PERCENT = 20
 
 # --------------------------------------------------
 # MIDDLEWARE

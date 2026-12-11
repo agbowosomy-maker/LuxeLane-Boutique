@@ -5,6 +5,9 @@ import useCart from "../../hooks/useCart";
 import CartItem from "../../components/cart/CartItem";
 import CartSummary from "../../components/cart/CartSummary";
 import SavedItems from "../../components/cart/SavedItems";
+import CouponForm from "../../components/promotions/CouponForm";
+import GiftOptions from "../../components/promotions/GiftOptions";
+import LoyaltyPanel from "../../components/promotions/LoyaltyPanel";
 
 import "../../styles/bag-page.css";
 
@@ -66,6 +69,13 @@ export default function BagPage() {
             </section>
 
             <CartSummary cart={cart} />
+          </div>
+
+          {/* NEW PROMOTIONS SECTION */}
+          <div className="bag-page__promotions">
+            <CouponForm />
+            <LoyaltyPanel />
+            <GiftOptions />
           </div>
 
           <SavedItems />

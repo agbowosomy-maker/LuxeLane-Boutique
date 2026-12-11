@@ -25,7 +25,7 @@ function getHeaders(token) {
 
 export function CartProvider({ children }) {
   const [cart, setCart] = useState({
-    items: readGuestCart(), // Lazy initializer fixes the unused variable warning
+    items: readGuestCart(),
     saved_items: [],
     subtotal: "0.00",
     item_count: 0,
@@ -79,7 +79,6 @@ export function CartProvider({ children }) {
     }
   }, [isAuthenticated, saveGuestCart]);
 
-  // Fixes set-state-in-effect warning by handling the async call directly
   useEffect(() => {
     let active = true;
     
@@ -245,10 +244,96 @@ export function CartProvider({ children }) {
     }
   }, [syncCart]);
 
+  const applyCoupon = useCallback(async (code) => {
+    try {
+      const response = await api.post(
+        "/cart/apply-coupon/",
+        { code },
+        { headers: getHeaders(readGuestToken()) }
+      );
+
+      setCart(response.data.cart);
+      saveGuestCart(response.data.cart);
+
+      return {
+        success: true,
+        message: response.data.message,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message:
+          err.response?.data?.detail ||
+          "We couldn't apply that coupon.",
+      };
+    }
+  }, [saveGuestCart]);
+
+  const removeCoupon = useCallback(async () => {
+    try {
+      const response = await api.delete(
+        "/cart/remove-coupon/",
+        { headers: getHeaders(readGuestToken()) }
+      );
+
+      setCart(response.data.cart);
+      saveGuestCart(response.data.cart);
+
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  }, [saveGuestCart]);
+
+  const updateGiftOptions = useCallback(async (giftWrap, giftMessage) => {
+    try {
+      const response = await api.patch(
+        "/cart/gift-options/",
+        {
+          gift_wrap: giftWrap,
+          gift_message: giftMessage,
+        },
+        { headers: getHeaders(readGuestToken()) }
+      );
+
+      setCart(response.data.cart);
+      saveGuestCart(response.data.cart);
+
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        message:
+          err.response?.data?.detail ||
+          "Unable to update gift options.",
+      };
+    }
+  }, [saveGuestCart]);
+
+  const redeemPoints = useCallback(async (points) => {
+    try {
+      const response = await api.post(
+        "/cart/redeem-points/",
+        { points },
+        { headers: getHeaders(readGuestToken()) }
+      );
+
+      setCart(response.data.cart);
+
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        message:
+          err.response?.data?.detail ||
+          "Unable to apply reward points.",
+      };
+    }
+  }, []);
+
   const openDrawer = useCallback(() => setDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
-  // All dependencies are now included in the array
   const value = useMemo(() => ({
     cart,
     loading,
@@ -264,10 +349,17 @@ export function CartProvider({ children }) {
     openDrawer,
     closeDrawer,
     setDrawerOpen,
+    // --- NEW ACTIONS ---
+    applyCoupon,
+    removeCoupon,
+    updateGiftOptions,
+    redeemPoints,
   }), [
     cart, loading, error, drawerOpen,
     addToCart, updateQuantity, removeItem, saveForLater,
-    moveToBag, mergeGuestCart, syncCart, openDrawer, closeDrawer
+    moveToBag, mergeGuestCart, syncCart, openDrawer, closeDrawer,
+    // --- NEW DEPENDENCIES ---
+    applyCoupon, removeCoupon, updateGiftOptions, redeemPoints
   ]);
 
   return (
