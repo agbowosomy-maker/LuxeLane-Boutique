@@ -1,0 +1,219 @@
+
+from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import F
+from django.utils import timezone
+
+from apps.orders.models import Order
+from apps.payments.models import Payment
+
+
+class PaymentVerificationError(Exception):
+    pass
+
+
+def verify_payment_data(payment, data):
+    """
+    Compare Paystack's verified response with our saved payment.
+    """
+
+    expected_amount = int(payment.amount * Decimal("100"))
+
+    if data.get("reference") != payment.reference:
+        raise PaymentVerificationError("Payment reference mismatch.")
+
+    if data.get("status") != "success":
+        raise PaymentVerificationError("Payment was not successful.")
+
+    if data.get("currency") != "NGN":
+        raise PaymentVerificationError("Payment currency mismatch.")
+
+    if int(data.get("amount", -1)) != expected_amount:
+        raise PaymentVerificationError("Payment amount mismatch.")
+
+    if data.get("domain") not in ("test", "live"):
+        raise PaymentVerificationError("Invalid payment environment.")
+
+    return True
+
+
+def deduct_order_inventory(order):
+    """
+    Deduct stock for each order item.
+
+    This implementation assumes ProductVariant.stock_quantity is
+    the stock source whenever a variant exists. For products without
+    variants, it uses Product.stock_quantity if that field exists.
+    """
+
+    from apps.catalog.models import Product, ProductVariant
+
+    for item in order.items.select_related("product", "variant"):
+        if item.variant_id:
+            variant = (
+                ProductVariant.objects
+                .select_for_update()
+                .get(pk=item.variant_id)
+            )
+
+            if variant.stock_quantity < item.quantity:
+                raise PaymentVerificationError(
+                    f"Insufficient stock for {item.product_name}."
+                )
+
+            ProductVariant.objects.filter(pk=variant.pk).update(
+                stock_quantity=F("stock_quantity") - item.quantity
+            )
+
+        elif item.product_id:
+            product = (
+                Product.objects
+                .select_for_update()
+                .get(pk=item.product_id)
+            )
+
+            if not hasattr(product, "stock_quantity"):
+                raise PaymentVerificationError(
+                    f"Stock tracking is not configured for {item.product_name}."
+                )
+
+            if product.stock_quantity < item.quantity:
+                raise PaymentVerificationError(
+                    f"Insufficient stock for {item.product_name}."
+                )
+
+            Product.objects.filter(pk=product.pk).update(
+                stock_quantity=F("stock_quantity") - item.quantity
+            )
+
+
+def record_coupon_redemption(order):
+    """
+    Record coupon use only after payment succeeds.
+    """
+
+    if not order.coupon_code or not order.user_id:
+        return
+
+    from apps.cart.models import Coupon, CouponRedemption
+
+    coupon = (
+        Coupon.objects
+        .select_for_update()
+        .get(code=order.coupon_code)
+    )
+
+    # Do not exceed the global usage limit.
+    if coupon.max_uses and coupon.usage_count >= coupon.max_uses:
+        raise PaymentVerificationError(
+            "The coupon usage limit has been reached."
+        )
+
+    redemption, created = CouponRedemption.objects.get_or_create(
+        coupon=coupon,
+        user=order.user,
+        order_reference=str(order.reference),
+    )
+
+    if created:
+        coupon.usage_count = F("usage_count") + 1
+        coupon.save(update_fields=["usage_count"])
+
+
+def process_loyalty_for_paid_order(order):
+    """
+    Connect this to the existing Phase 12 loyalty service.
+
+    Keep these calls aligned with the actual signatures in
+    apps/loyalty/services.py before enabling this function.
+    """
+
+    if not order.user_id:
+        return
+
+    from apps.loyalty.services import (
+        redeem_points,
+        award_points,
+    )
+
+    if order.points_redeemed:
+        redeem_points(
+            user=order.user,
+            points=order.points_redeemed,
+            order_reference=str(order.reference),
+        )
+
+    # Award on merchandise spend after discounts.
+    eligible_spend = max(
+        Decimal("0.00"),
+        order.subtotal
+        - order.coupon_discount
+        - order.points_discount,
+    )
+
+    if eligible_spend > 0:
+        award_points(
+            user=order.user,
+            amount=eligible_spend,
+            order_reference=str(order.reference),
+        )
+
+
+@transaction.atomic
+def fulfil_successful_payment(payment_id, data):
+    """
+    Mark a payment and order as paid exactly once.
+    """
+
+    payment = (
+        Payment.objects
+        .select_for_update()
+        .select_related("order", "order__user")
+        .get(pk=payment_id)
+    )
+
+    order = (
+        Order.objects
+        .select_for_update()
+        .get(pk=payment.order_id)
+    )
+
+    verify_payment_data(payment, data)
+
+    # Duplicate webhook/callback: do not deduct stock or award points again.
+    if order.payment_status == Order.PaymentStatus.PAID:
+        return order
+
+    if payment.status == Payment.Status.SUCCESS:
+        return order
+
+    if order.payment_status != Order.PaymentStatus.PENDING:
+        raise PaymentVerificationError(
+            "This order is not awaiting payment."
+        )
+
+    # Inventory, coupon and loyalty updates happen in this transaction.
+    deduct_order_inventory(order)
+    record_coupon_redemption(order)
+    process_loyalty_for_paid_order(order)
+
+    payment.status = Payment.Status.SUCCESS
+    payment.provider_transaction_id = str(data.get("id", ""))
+    payment.channel = data.get("channel", "")
+    payment.gateway_response = data.get("gateway_response", "")
+    payment.paid_at = timezone.now()
+    payment.raw_response = data
+    payment.save()
+
+    order.payment_status = Order.PaymentStatus.PAID
+    order.status = Order.Status.PROCESSING
+    order.save(
+        update_fields=[
+            "payment_status",
+            "status",
+            "updated_at",
+        ]
+    )
+
+    return order

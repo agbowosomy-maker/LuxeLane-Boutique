@@ -52,7 +52,8 @@ INSTALLED_APPS = [
     "apps.catalog.apps.CatalogConfig",
     "apps.cart.apps.CartConfig",
     "apps.loyalty.apps.LoyaltyConfig",
-    "apps.orders.apps.OrdersConfig"
+    "apps.orders.apps.OrdersConfig",
+    "apps.payments.apps.PaymentsConfig"
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -79,6 +80,19 @@ STANDARD_DELIVERY_MAX_DAYS = 5
 
 EXPRESS_DELIVERY_MIN_DAYS = 1
 EXPRESS_DELIVERY_MAX_DAYS = 2
+
+PAYSTACK_SECRET_KEY = config("PAYSTACK_SECRET_KEY", default="")
+PAYSTACK_PUBLIC_KEY = config("PAYSTACK_PUBLIC_KEY", default="")
+PAYSTACK_WEBHOOK_SECRET = config("PAYSTACK_WEBHOOK_SECRET", default="")
+PAYSTACK_BASE_URL = config(
+    "PAYSTACK_BASE_URL",
+    default="https://api.paystack.co",
+)
+
+FRONTEND_URL = config(
+    "FRONTEND_URL",
+    default="http://localhost:5173",
+)
 
 # --------------------------------------------------
 # MIDDLEWARE

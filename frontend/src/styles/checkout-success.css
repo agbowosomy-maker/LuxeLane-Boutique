@@ -42,3 +42,43 @@
   text-underline-offset: 4px;
   font-size: 13px;
 }
+
+
+.checkout-success button {
+  width: min(100%, 360px);
+  min-height: 50px;
+  padding: 12px 20px;
+  border: 0;
+  background: var(--color-text-primary);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkout-success button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.payment-email-field {
+  width: min(100%, 360px);
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.payment-email-field input {
+  min-height: 46px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.payment-error {
+  color: #A8383B;
+  font-size: 13px;
+}

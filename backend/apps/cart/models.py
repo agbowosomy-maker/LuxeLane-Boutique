@@ -24,7 +24,6 @@ class Cart(models.Model):
         blank=True,
     )
 
-    # --- NEW FIELDS ADDED HERE ---
     applied_coupon = models.ForeignKey(
         "Coupon",
         on_delete=models.SET_NULL,
@@ -41,7 +40,6 @@ class Cart(models.Model):
         max_length=300,
         blank=True,
     )
-    # -----------------------------
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -102,8 +100,6 @@ class CartItem(models.Model):
     def __str__(self):
         return f"{self.product.name} x {self.quantity}"
 
-
-# --- COUPON MODELS ---
 
 class Coupon(models.Model):
 
@@ -203,11 +199,17 @@ class CouponRedemption(models.Model):
         related_name="redemptions",
     )
 
+    # UPDATED: Made nullable for guest orders
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
         related_name="coupon_redemptions",
+        null=True,
+        blank=True,
     )
+
+    # NEW: Email snapshot for guest orders
+    email = models.EmailField(blank=True)
 
     order_reference = models.CharField(
         max_length=100,
@@ -220,6 +222,15 @@ class CouponRedemption(models.Model):
         indexes = [
             models.Index(fields=["coupon", "user"]),
         ]
+        # NEW: Prevent the same order from redeeming the same coupon twice
+        constraints = [
+            models.UniqueConstraint(
+                fields=["coupon", "order_reference"],
+                name="unique_coupon_per_order_reference",
+            )
+        ]
 
     def __str__(self):
-        return f"{self.user} — {self.coupon.code}"
+        # UPDATED: Handle guest users who don't have an account
+        identifier = str(self.user) if self.user else self.email
+        return f"{identifier} — {self.coupon.code}"                                                                                 

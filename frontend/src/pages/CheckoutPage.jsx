@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
@@ -58,11 +57,13 @@ export default function CheckoutPage() {
 
       const order = response.data.order;
 
+      // UPDATED: Passing email alongside the order
       navigate(
         `/checkout/success/${order.reference}`,
         {
           state: {
             order,
+            email: form.email,
           },
         }
       );

@@ -10,6 +10,7 @@ import ProductDetailPage from "../pages/public/ProductDetailPage";
 import BagPage from "../pages/public/BagPage";
 import CheckoutPage from "../pages/CheckoutPage";
 import CheckoutSuccessPage from "../pages/CheckoutSuccessPage";
+import PaymentCallbackPage from "../pages/PaymentCallbackPage";
 
 const router = createBrowserRouter([
   {
@@ -135,6 +136,10 @@ const router = createBrowserRouter([
       {
         path: "checkout/success/:reference",
         element: <CheckoutSuccessPage />,
+      },
+      {
+        path:"/payment/callback",
+        element: <PaymentCallbackPage/>
       },
       {
         path: "*",

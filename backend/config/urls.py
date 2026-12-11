@@ -31,4 +31,8 @@ urlpatterns = [
     path("api/orders/", 
         include("apps.orders.urls")
     ),
+
+    path("api/payments/", 
+        include("apps.payments.urls")
+    ),
 ]
