@@ -1,4 +1,3 @@
-
 import uuid
 
 from django.db import models
@@ -80,3 +79,47 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.reference} - {self.status}"
+
+
+class PaymentEvent(models.Model):
+    class ProcessingStatus(models.TextChoices):
+        RECEIVED = "RECEIVED", "Received"
+        PROCESSED = "PROCESSED", "Processed"
+        IGNORED = "IGNORED", "Ignored"
+        FAILED = "FAILED", "Failed"
+
+    event_id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    payment = models.ForeignKey(
+        "payments.Payment",
+        on_delete=models.PROTECT,
+        related_name="events",
+    )
+
+    event_type = models.CharField(max_length=100)
+
+    # A stable identifier supplied by the provider, where available.
+    provider_event_id = models.CharField(
+        max_length=255,
+        blank=True,
+        db_index=True,
+    )
+
+    payload_hash = models.CharField(max_length=64)
+
+    # You likely want to track the status of processing this event
+    status = models.CharField(
+        max_length=20,
+        choices=ProcessingStatus.choices,
+        default=ProcessingStatus.RECEIVED,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.event_type} ({self.event_id})"
