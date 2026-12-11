@@ -1,44 +1,36 @@
+
 import uuid
 from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Prefetch
+
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Cart, CartItem, Coupon 
+from .models import Cart, CartItem, Coupon
+
 from .serializers import (
     AddCartItemSerializer,
     CartItemSerializer,
     UpdateCartItemSerializer,
 )
+
 from .services import (
     add_item,
     get_or_create_guest_cart,
     get_or_create_user_cart,
+    get_request_cart,
     merge_guest_cart,
 )
-from .promotion_services import validate_coupon, calculate_coupon_discount 
 
-
-def get_request_cart(request):
-    if request.user and request.user.is_authenticated:
-        return get_or_create_user_cart(request.user)
-
-    token = request.headers.get("X-Cart-Token")
-
-    if token:
-        try:
-            token = uuid.UUID(token)
-        except ValueError:
-            return None
-
-        return Cart.objects.filter(guest_token=token).first()
-
-    return None
+from .promotion_services import (
+    validate_coupon,
+    calculate_coupon_discount,
+)
 
 
 def calculate_cart_subtotal(cart):
@@ -101,9 +93,12 @@ def cart_response(cart):
                 cart.user,
             )
             coupon_code = cart.applied_coupon.code
+
         except ValueError:
             cart.applied_coupon = None
-            cart.save(update_fields=["applied_coupon", "updated_at"])
+            cart.save(
+                update_fields=["applied_coupon", "updated_at"]
+            )
             coupon_discount = Decimal("0.00")
 
     points_discount = Decimal("0.00")
@@ -117,16 +112,20 @@ def cart_response(cart):
                 cart.points_to_redeem,
                 subtotal - coupon_discount,
             )
+
         except ValueError:
             cart.points_to_redeem = 0
-            cart.save(update_fields=[
-                "points_to_redeem",
-                "updated_at",
-            ])
+            cart.save(
+                update_fields=[
+                    "points_to_redeem",
+                    "updated_at",
+                ]
+            )
 
     gift_wrap_fee = (
         Decimal(str(getattr(settings, "GIFT_WRAP_FEE", 2000)))
-        if cart.gift_wrap else Decimal("0.00")
+        if cart.gift_wrap
+        else Decimal("0.00")
     )
 
     discount_total = min(
@@ -137,7 +136,7 @@ def cart_response(cart):
     estimated_total = (
         subtotal - discount_total + gift_wrap_fee
     )
-    
+
     delivery_qualifying_total = subtotal - discount_total
 
     free_delivery_threshold = Decimal(
@@ -151,15 +150,23 @@ def cart_response(cart):
 
     progress = min(
         100,
-        int((delivery_qualifying_total / free_delivery_threshold) * 100)
-        if free_delivery_threshold > 0 else 100,
+        int(
+            (delivery_qualifying_total / free_delivery_threshold) * 100
+        )
+        if free_delivery_threshold > 0
+        else 100,
     )
 
     return {
         "cart_id": cart.id,
-        "guest_token": str(cart.guest_token) if cart.guest_token else None,
+        "guest_token": (
+            str(cart.guest_token) if cart.guest_token else None
+        ),
         "items": CartItemSerializer(items, many=True).data,
-        "saved_items": CartItemSerializer(saved_items, many=True).data,
+        "saved_items": CartItemSerializer(
+            saved_items,
+            many=True,
+        ).data,
         "subtotal": str(subtotal),
         "item_count": item_count,
         "free_delivery_threshold": str(free_delivery_threshold),
@@ -219,6 +226,7 @@ class AddCartItemView(APIView):
                 variant=serializer.validated_data.get("variant"),
                 quantity=serializer.validated_data["quantity"],
             )
+
         except ValueError as error:
             return Response(
                 {"detail": str(error)},
@@ -273,7 +281,11 @@ class UpdateCartItemView(APIView):
             else getattr(item.product, "stock_quantity", 0)
         ):
             return Response(
-                {"detail": "The requested quantity exceeds available stock."},
+                {
+                    "detail": (
+                        "The requested quantity exceeds available stock."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -330,7 +342,9 @@ class SaveForLaterView(APIView):
             )
 
         item.saved_for_later = True
-        item.save(update_fields=["saved_for_later", "updated_at"])
+        item.save(
+            update_fields=["saved_for_later", "updated_at"]
+        )
 
         return Response(cart_response(cart))
 
@@ -359,7 +373,9 @@ class MoveToBagView(APIView):
             )
 
         item.saved_for_later = False
-        item.save(update_fields=["saved_for_later", "updated_at"])
+        item.save(
+            update_fields=["saved_for_later", "updated_at"]
+        )
 
         return Response(cart_response(cart))
 
@@ -378,6 +394,7 @@ class MergeGuestCartView(APIView):
 
         try:
             token = uuid.UUID(token)
+
         except (ValueError, TypeError):
             return Response(
                 {"detail": "Invalid guest cart token."},
@@ -401,7 +418,9 @@ class ApplyCouponView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        code = str(request.data.get("code", "")).strip().upper()
+        code = str(
+            request.data.get("code", "")
+        ).strip().upper()
 
         if not code:
             return Response(
@@ -411,6 +430,7 @@ class ApplyCouponView(APIView):
 
         try:
             coupon = Coupon.objects.get(code=code)
+
         except Coupon.DoesNotExist:
             return Response(
                 {"detail": "This coupon code is not recognised."},
@@ -425,6 +445,7 @@ class ApplyCouponView(APIView):
                 subtotal,
                 request.user,
             )
+
         except ValueError as error:
             return Response(
                 {"detail": str(error)},
@@ -432,7 +453,9 @@ class ApplyCouponView(APIView):
             )
 
         cart.applied_coupon = coupon
-        cart.save(update_fields=["applied_coupon", "updated_at"])
+        cart.save(
+            update_fields=["applied_coupon", "updated_at"]
+        )
 
         return Response({
             "message": "Coupon applied successfully.",
@@ -455,7 +478,9 @@ class RemoveCouponView(APIView):
             )
 
         cart.applied_coupon = None
-        cart.save(update_fields=["applied_coupon", "updated_at"])
+        cart.save(
+            update_fields=["applied_coupon", "updated_at"]
+        )
 
         return Response({
             "message": "Coupon removed.",
@@ -489,7 +514,11 @@ class GiftOptionsView(APIView):
 
         if len(gift_message) > 300:
             return Response(
-                {"detail": "Gift messages cannot exceed 300 characters."},
+                {
+                    "detail": (
+                        "Gift messages cannot exceed 300 characters."
+                    )
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -519,6 +548,7 @@ class RedeemPointsView(APIView):
 
         try:
             points = int(request.data.get("points", 0))
+
         except (TypeError, ValueError):
             return Response(
                 {"detail": "Enter a valid number of points."},
@@ -543,6 +573,7 @@ class RedeemPointsView(APIView):
                     subtotal,
                     request.user,
                 )
+
             except ValueError:
                 cart.applied_coupon = None
 
@@ -557,6 +588,7 @@ class RedeemPointsView(APIView):
                 points,
                 eligible_subtotal,
             )
+
         except ValueError as error:
             return Response(
                 {"detail": str(error)},
@@ -564,10 +596,12 @@ class RedeemPointsView(APIView):
             )
 
         cart.points_to_redeem = points
-        cart.save(update_fields=[
-            "points_to_redeem",
-            "updated_at",
-        ])
+        cart.save(
+            update_fields=[
+                "points_to_redeem",
+                "updated_at",
+            ]
+        )
 
         return Response({
             "message": "Reward points updated.",

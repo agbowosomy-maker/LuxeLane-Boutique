@@ -51,7 +51,8 @@ INSTALLED_APPS = [
     "apps.accounts.apps.AccountsConfig",
     "apps.catalog.apps.CatalogConfig",
     "apps.cart.apps.CartConfig",
-    "apps.loyalty.apps.LoyaltyConfig"
+    "apps.loyalty.apps.LoyaltyConfig",
+    "apps.orders.apps.OrdersConfig"
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -63,6 +64,21 @@ GIFT_WRAP_FEE = 2000
 LOYALTY_POINTS_PER_NAIRA = 0.001
 LOYALTY_POINT_VALUE_NGN = 10
 LOYALTY_MAX_REDEMPTION_PERCENT = 20
+
+# LuxeLane delivery configuration
+
+STANDARD_DELIVERY_FEE = 2500
+EXPRESS_DELIVERY_FEE = 5000
+STORE_PICKUP_FEE = 0
+
+FREE_DELIVERY_THRESHOLD = 100000
+
+# Estimated delivery windows
+STANDARD_DELIVERY_MIN_DAYS = 3
+STANDARD_DELIVERY_MAX_DAYS = 5
+
+EXPRESS_DELIVERY_MIN_DAYS = 1
+EXPRESS_DELIVERY_MAX_DAYS = 2
 
 # --------------------------------------------------
 # MIDDLEWARE

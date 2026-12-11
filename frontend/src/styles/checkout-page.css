@@ -1,0 +1,139 @@
+
+.checkout-page {
+  width: min(1440px, 100%);
+  margin: 0 auto;
+  padding: 32px 5%;
+  color: var(--color-text-primary);
+}
+
+.checkout-page__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 22px;
+}
+
+.checkout-page__top > span {
+  font-family: "Playfair Display", serif;
+  letter-spacing: 0.16em;
+  font-size: 20px;
+}
+
+.checkout-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.checkout-page__header {
+  padding: 54px 0 38px;
+}
+
+.checkout-page__header p,
+.checkout-success__eyebrow {
+  color: var(--color-accent);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+}
+
+.checkout-page__header h1,
+.checkout-success h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 500;
+  margin: 8px 0;
+}
+
+.checkout-page__header span {
+  color: var(--color-text-secondary);
+}
+
+.checkout-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(300px, 0.8fr);
+  gap: 55px;
+  align-items: start;
+}
+
+.checkout-form {
+  display: grid;
+  gap: 34px;
+}
+
+.checkout-section {
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.checkout-section__heading {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.checkout-section__heading > span {
+  color: var(--color-accent);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.checkout-section__heading h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  font-weight: 500;
+  margin: 0 0 5px;
+}
+
+.checkout-section__heading p {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  margin: 0;
+}
+
+.checkout-error {
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  background: #FCEDEC;
+  border: 1px solid #E6C0BE;
+  color: #8D292B;
+  font-size: 14px;
+}
+
+.checkout-empty {
+  min-height: 55vh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.checkout-empty h1 {
+  font-family: "Playfair Display", serif;
+}
+
+@media (max-width: 850px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .checkout-review {
+    order: -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .checkout-page {
+    padding: 22px 5%;
+  }
+
+  .checkout-page__header {
+    padding: 38px 0 28px;
+  }
+}

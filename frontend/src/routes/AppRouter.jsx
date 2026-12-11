@@ -8,6 +8,8 @@ import HomePage from "../pages/public/HomePage";
 import ShopPage from "../pages/public/ShopPage";
 import ProductDetailPage from "../pages/public/ProductDetailPage";
 import BagPage from "../pages/public/BagPage";
+import CheckoutPage from "../pages/CheckoutPage";
+import CheckoutSuccessPage from "../pages/CheckoutSuccessPage";
 
 const router = createBrowserRouter([
   {
@@ -20,17 +22,14 @@ const router = createBrowserRouter([
         index: true,
         element: <HomePage />,
       },
-
       {
         path: "shop",
         element: <ShopPage />,
       },
-
       {
         path: "product/:slug",
         element: <ProductDetailPage />,
       },
-
       {
         path: "login",
         element: (
@@ -40,7 +39,6 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "register",
         element: (
@@ -50,7 +48,6 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "account",
         element: (
@@ -60,7 +57,6 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "wishlist",
         element: (
@@ -70,13 +66,10 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
-        // Replaced the Bag placeholder with the real page here
         path: "bag",
         element: <BagPage />,
       },
-
       {
         path: "contact",
         element: (
@@ -86,7 +79,6 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "shipping",
         element: (
@@ -96,7 +88,6 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "returns",
         element: (
@@ -106,7 +97,6 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "faq",
         element: (
@@ -116,7 +106,6 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "privacy",
         element: (
@@ -126,7 +115,6 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "terms",
         element: (
@@ -136,19 +124,24 @@ const router = createBrowserRouter([
           />
         ),
       },
-
       {
         path: "offline",
         element: <Offline />,
       },
-
+      {
+        path: "checkout",
+        element: <CheckoutPage />,
+      },
+      {
+        path: "checkout/success/:reference",
+        element: <CheckoutSuccessPage />,
+      },
       {
         path: "*",
         element: <NotFound />,
       },
     ],
   },
-
   {
     path: "/admin",
     element: (
@@ -160,4 +153,4 @@ const router = createBrowserRouter([
   },
 ]);
 
-export default router;  
+export default router;

@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { formatCurrency } from "../../utils/formatCurrency";
 
 import FreeDeliveryProgress from "./FreeDeliveryProgress";
@@ -5,6 +6,8 @@ import FreeDeliveryProgress from "./FreeDeliveryProgress";
 import "../../styles/cart-summary.css";
 
 export default function CartSummary({ cart, checkout = false }) {
+  const navigate = useNavigate();
+
   return (
     <aside className="cart-summary">
       <h2>Order summary</h2>
@@ -31,6 +34,7 @@ export default function CartSummary({ cart, checkout = false }) {
       <button
         type="button"
         className="cart-summary__checkout"
+        onClick={() => navigate("/checkout")}
         disabled={checkout || cart.item_count === 0}
       >
         Proceed to checkout

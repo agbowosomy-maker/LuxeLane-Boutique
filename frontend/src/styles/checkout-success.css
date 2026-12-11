@@ -1,0 +1,44 @@
+
+.checkout-success {
+  width: min(600px, 90%);
+  min-height: 70vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.checkout-success > svg {
+  color: var(--color-success);
+}
+
+.checkout-success h1 {
+  max-width: 520px;
+}
+
+.checkout-success > p:not(.checkout-success__eyebrow) {
+  max-width: 430px;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+}
+
+.checkout-success__reference,
+.checkout-success__total {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px;
+  border: 1px solid var(--color-border);
+  font-size: 13px;
+}
+
+.checkout-success > a {
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 13px;
+}

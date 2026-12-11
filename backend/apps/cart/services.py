@@ -1,3 +1,6 @@
+
+import uuid
+
 from django.db import transaction
 from django.db.models import F
 
@@ -14,6 +17,23 @@ def get_or_create_guest_cart(token):
     return cart
 
 
+def get_request_cart(request):
+    if request.user and request.user.is_authenticated:
+        return get_or_create_user_cart(request.user)
+
+    token = request.headers.get("X-Cart-Token")
+
+    if token:
+        try:
+            token = uuid.UUID(token)
+        except (ValueError, TypeError):
+            return None
+
+        return Cart.objects.filter(guest_token=token).first()
+
+    return None
+
+
 def get_available_stock(item):
     if item.variant:
         return item.variant.stock_quantity
@@ -24,7 +44,9 @@ def get_available_stock(item):
 @transaction.atomic
 def add_item(cart, product, variant, quantity):
     if variant and variant.product_id != product.id:
-        raise ValueError("The selected variant does not belong to this product.")
+        raise ValueError(
+            "The selected variant does not belong to this product."
+        )
 
     item = CartItem.objects.select_for_update().filter(
         cart=cart,

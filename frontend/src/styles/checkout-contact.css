@@ -1,0 +1,55 @@
+
+.checkout-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.checkout-form-grid label,
+.pickup-location-field {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.checkout-form-grid input,
+.checkout-form-grid select,
+.checkout-form-grid textarea,
+.pickup-location-field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: 400;
+  outline: none;
+}
+
+.checkout-form-grid textarea {
+  resize: vertical;
+}
+
+.checkout-form-grid input:focus,
+.checkout-form-grid select:focus,
+.checkout-form-grid textarea:focus,
+.pickup-location-field select:focus {
+  border-color: var(--color-accent);
+}
+
+.checkout-form-grid__full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 560px) {
+  .checkout-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-form-grid__full {
+    grid-column: auto;
+  }
+}
