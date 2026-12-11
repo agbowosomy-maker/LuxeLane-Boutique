@@ -1,0 +1,14 @@
+Your order has been received.
+
+Hello {{ first_name }},
+
+Thank you for shopping with LuxeLane.
+
+Order reference: {{ order_reference }}
+Order total: {{ order_total }}
+Payment status: {{ payment_status }}
+
+View your order:
+{{ order_url }}
+
+LuxeLane Boutique

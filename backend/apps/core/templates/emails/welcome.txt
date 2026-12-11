@@ -1,0 +1,14 @@
+Welcome to LuxeLane, {{ first_name }}.
+
+We're delighted to have you here.
+
+Discover fashion, beauty and carefully selected pieces
+from brands worth knowing.
+
+Explore LuxeLane:
+{{ shop_url }}
+
+Need assistance?
+{{ support_email }}
+
+LuxeLane Boutique

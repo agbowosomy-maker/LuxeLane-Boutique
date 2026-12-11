@@ -16,6 +16,11 @@ from .views import (
     CustomerOnlyView,
     AdminOnlyView,
 )
+from apps.accounts.password_reset import (
+    PasswordResetRequestView,
+    PasswordResetConfirmView,
+)
+
 
 
 urlpatterns = [
@@ -60,4 +65,15 @@ path(
     AdminOnlyView.as_view(),
     name="admin-area"
 ), 
+
+  path(
+        "password-reset/",
+        PasswordResetRequestView.as_view(),
+        name="password-reset",
+    ),
+    path(
+        "password-reset/confirm/",
+        PasswordResetConfirmView.as_view(),
+        name="password-reset-confirm",
+    ),
 ]

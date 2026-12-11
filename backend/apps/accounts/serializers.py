@@ -1,13 +1,13 @@
-
 from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.contrib.auth.password_validation import validate_password
+from django.conf import settings
 
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from apps.loyalty.models import LoyaltyAccount
-
+from apps.core.services.email_service import queue_email, send_queued_email
 
 User = get_user_model()
 
@@ -16,23 +16,11 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-
         fields = [
-            "id",
-            "email",
-            "first_name",
-            "last_name",
-            "phone_number",
-            "role",
-            "date_joined",
+            "id", "email", "first_name", "last_name",
+            "phone_number", "role", "date_joined",
         ]
-
-        read_only_fields = [
-            "id",
-            "email",
-            "role",
-            "date_joined",
-        ]
+        read_only_fields = ["id", "email", "role", "date_joined"]
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -52,43 +40,30 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-
         fields = [
-            "id",
-            "email",
-            "first_name",
-            "last_name",
-            "phone_number",
-            "password",
-            "password_confirm",
+            "id", "email", "first_name", "last_name",
+            "phone_number", "password", "password_confirm",
         ]
-
         read_only_fields = ["id"]
 
     def validate_email(self, value):
         value = value.strip().lower()
-
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError(
                 "An account with this email already exists."
             )
-
         return value
 
     def validate(self, attrs):
-
         if attrs["password"] != attrs["password_confirm"]:
             raise serializers.ValidationError({
                 "password_confirm": "The passwords do not match."
             })
-
         return attrs
 
     @transaction.atomic
     def create(self, validated_data):
-
         validated_data.pop("password_confirm")
-
         password = validated_data.pop("password")
 
         user = User.objects.create_user(
@@ -97,10 +72,22 @@ class RegisterSerializer(serializers.ModelSerializer):
             **validated_data
         )
 
-        # Automatically create the customer's loyalty account.
-        LoyaltyAccount.objects.get_or_create(
-            user=user
+        LoyaltyAccount.objects.get_or_create(user=user)
+
+        first_name = user.first_name or "there"
+        email_record = queue_email(
+            recipient=user.email,
+            subject="Welcome to LuxeLane Boutique",
+            template_name="welcome",
+            context={
+                "first_name": first_name,
+                "shop_url": f"{settings.FRONTEND_URL}/shop",
+            },
+            idempotency_key=f"welcome:{user.pk}",
         )
+
+        # Trigger the actual send
+        send_queued_email(email_record.pk)
 
         return user
 
@@ -109,20 +96,12 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     @classmethod
     def get_token(cls, user):
-
         token = super().get_token(user)
-
         token["email"] = user.email
         token["role"] = user.role
-
         return token
 
     def validate(self, attrs):
-
         data = super().validate(attrs)
-
-        data["user"] = UserSerializer(
-            self.user
-        ).data
-
+        data["user"] = UserSerializer(self.user).data
         return data

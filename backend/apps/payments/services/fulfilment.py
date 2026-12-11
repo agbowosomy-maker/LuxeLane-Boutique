@@ -1,4 +1,3 @@
-
 from decimal import Decimal
 
 from django.db import transaction
@@ -7,6 +6,7 @@ from django.utils import timezone
 
 from apps.orders.models import Order
 from apps.payments.models import Payment
+from apps.payments.services.email_integration import queue_payment_confirmation
 
 
 class PaymentVerificationError(Exception):
@@ -93,7 +93,7 @@ def record_coupon_redemption(order):
     Record coupon use only after payment succeeds.
     """
 
-    if not order.coupon_code or not order.user_id:
+    if not order.coupon_code:
         return
 
     from apps.cart.models import Coupon, CouponRedemption
@@ -112,8 +112,11 @@ def record_coupon_redemption(order):
 
     redemption, created = CouponRedemption.objects.get_or_create(
         coupon=coupon,
-        user=order.user,
         order_reference=str(order.reference),
+        defaults={
+            "user": order.user,
+            "email": order.email,
+        },
     )
 
     if created:
@@ -124,9 +127,6 @@ def record_coupon_redemption(order):
 def process_loyalty_for_paid_order(order):
     """
     Connect this to the existing Phase 12 loyalty service.
-
-    Keep these calls aligned with the actual signatures in
-    apps/loyalty/services.py before enabling this function.
     """
 
     if not order.user_id:
@@ -214,6 +214,11 @@ def fulfil_successful_payment(payment_id, data):
             "status",
             "updated_at",
         ]
+    )
+
+    # Queue the email ONLY after the database commits successfully
+    transaction.on_commit(
+        lambda: queue_payment_confirmation(payment.pk)
     )
 
     return order

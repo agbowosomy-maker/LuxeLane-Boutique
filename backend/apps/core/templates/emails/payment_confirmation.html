@@ -1,0 +1,43 @@
+
+{% extends "emails/base.html" %}
+
+{% block content %}
+
+<h2 style="
+    font-family: Georgia, serif;
+    font-size: 29px;
+    font-weight: normal;
+">
+    Payment confirmed.
+</h2>
+
+<p style="color: #6E655F; line-height: 1.8;">
+    Hello {{ first_name }},
+</p>
+
+<p style="color: #6E655F; line-height: 1.8;">
+    Your payment has been successfully verified.
+    Your order is now being prepared.
+</p>
+
+<div style="
+    background: #FAF8F5;
+    padding: 22px;
+    margin: 24px 0;
+">
+    <p><strong>Order reference:</strong> {{ order_reference }}</p>
+    <p><strong>Payment reference:</strong> {{ payment_reference }}</p>
+    <p><strong>Amount paid:</strong> {{ amount_paid }}</p>
+</div>
+
+<a href="{{ order_url }}" style="
+    display: inline-block;
+    background: #181512;
+    color: #FFFFFF;
+    padding: 15px 26px;
+    text-decoration: none;
+">
+    VIEW ORDER DETAILS
+</a>
+
+{% endblock %}

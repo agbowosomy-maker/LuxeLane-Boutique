@@ -1,0 +1,38 @@
+
+{% extends "emails/base.html" %}
+
+{% block content %}
+
+<h2 style="
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: normal;
+    margin: 0 0 18px;
+">
+    Welcome to LuxeLane, {{ first_name }}.
+</h2>
+
+<p style="color: #6E655F; line-height: 1.8;">
+    We're delighted to have you here.
+</p>
+
+<p style="color: #6E655F; line-height: 1.8;">
+    Discover fashion, beauty and carefully selected
+    pieces from brands worth knowing.
+</p>
+
+<p style="margin-top: 30px;">
+    <a href="{{ shop_url }}" style="
+        display: inline-block;
+        background: #181512;
+        color: #FFFFFF;
+        padding: 15px 28px;
+        text-decoration: none;
+        letter-spacing: 1px;
+        font-size: 12px;
+    ">
+        EXPLORE LUXELANE
+    </a>
+</p>
+
+{% endblock %}

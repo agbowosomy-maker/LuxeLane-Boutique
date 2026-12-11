@@ -1,9 +1,6 @@
-from django.shortcuts import render
-
-# Create your views here.
-
 from django.db import transaction
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.conf import settings
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -13,10 +10,8 @@ from rest_framework.permissions import AllowAny
 from apps.orders.models import Order, OrderItem
 from apps.orders.serializers import CheckoutSerializer
 from apps.orders.services.checkout import calculate_checkout
+from apps.core.services.email_service import queue_email, send_queued_email
 
-# IMPORTANT:
-# Import your existing Phase 11 cart lookup helper here.
-# Replace this import path with the actual location in your project.
 from apps.cart.services import get_request_cart
 
 
@@ -42,7 +37,6 @@ class CheckoutView(APIView):
                         status=status.HTTP_404_NOT_FOUND,
                     )
 
-                # Lock the cart while creating the order.
                 cart = type(cart).objects.select_for_update().get(pk=cart.pk)
 
                 if request.user.is_authenticated:
@@ -69,19 +63,14 @@ class CheckoutView(APIView):
                     first_name=data["first_name"],
                     last_name=data["last_name"],
                     phone=data["phone"],
-
                     state=data.get("state", ""),
                     city=data.get("city", ""),
                     street_address=data.get("street_address", ""),
                     landmark=data.get("landmark", ""),
-
                     delivery_method=data["delivery_method"],
                     pickup_location=data.get("pickup_location", ""),
-                    delivery_instructions=data.get(
-                        "delivery_instructions", ""
-                    ),
+                    delivery_instructions=data.get("delivery_instructions", ""),
                     customer_note=data.get("customer_note", ""),
-
                     subtotal=totals["subtotal"],
                     coupon_code=(
                         totals["coupon"].code
@@ -96,7 +85,6 @@ class CheckoutView(APIView):
                     gift_wrap_fee=totals["gift_wrap_fee"],
                     delivery_fee=totals["delivery_fee"],
                     total=totals["total"],
-
                     status=Order.Status.PENDING_PAYMENT,
                     payment_status=Order.PaymentStatus.PENDING,
                 )
@@ -146,6 +134,33 @@ class CheckoutView(APIView):
                     )
 
                 OrderItem.objects.bulk_create(order_items)
+
+            user = order.user
+            first_name = (
+                user.first_name
+                if user and user.first_name
+                else "there"
+            )
+
+            email_record = queue_email(
+                recipient=order.email,
+                subject=f"LuxeLane order received - {order.reference}",
+                template_name="order_confirmation",
+                context={
+                    "first_name": first_name,
+                    "order_reference": str(order.reference),
+                    "order_total": f"₦{order.total:,.2f}",
+                    "payment_status": order.payment_status,
+                    "order_url": (
+                        f"{settings.FRONTEND_URL}/order/"
+                        f"{order.reference}"
+                    ),
+                },
+                idempotency_key=f"order-confirmation:{order.reference}",
+            )
+
+            # Trigger the actual send
+            send_queued_email(email_record.pk)
 
             return Response(
                 {

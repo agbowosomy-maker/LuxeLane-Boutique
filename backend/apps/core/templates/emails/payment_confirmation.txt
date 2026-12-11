@@ -1,0 +1,14 @@
+Payment confirmed.
+
+Hello {{ first_name }},
+
+Your payment has been successfully verified.
+
+Order reference: {{ order_reference }}
+Payment reference: {{ payment_reference }}
+Amount paid: {{ amount_paid }}
+
+View your order:
+{{ order_url }}
+
+Thank you for shopping with LuxeLane.

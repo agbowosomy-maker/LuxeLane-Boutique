@@ -1,0 +1,14 @@
+Your order is on its way.
+
+Hello {{ first_name }},
+
+Your LuxeLane order has been dispatched.
+
+Order reference: {{ order_reference }}
+
+Tracking number: {{ tracking_number }}
+
+Track your delivery:
+{{ tracking_url }}
+
+LuxeLane Boutique

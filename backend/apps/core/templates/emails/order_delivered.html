@@ -1,0 +1,31 @@
+
+{% extends "emails/base.html" %}
+
+{% block content %}
+
+<h2 style="font-family: Georgia, serif; font-weight: normal;">
+    Your order has been delivered.
+</h2>
+
+<p style="color: #6E655F; line-height: 1.8;">
+    Hello {{ first_name }},
+</p>
+
+<p style="color: #6E655F; line-height: 1.8;">
+    We hope you enjoy your purchase.
+    Thank you for choosing LuxeLane Boutique.
+</p>
+
+<p><strong>Order reference:</strong> {{ order_reference }}</p>
+
+<a href="{{ order_url }}" style="
+    display: inline-block;
+    background: #181512;
+    color: #FFFFFF;
+    padding: 15px 26px;
+    text-decoration: none;
+">
+    VIEW YOUR ORDER
+</a>
+
+{% endblock %}

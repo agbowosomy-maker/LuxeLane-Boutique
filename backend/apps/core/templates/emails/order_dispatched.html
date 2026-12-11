@@ -1,0 +1,38 @@
+
+{% extends "emails/base.html" %}
+
+{% block content %}
+
+<h2 style="font-family: Georgia, serif; font-weight: normal;">
+    Your order is on its way.
+</h2>
+
+<p style="color: #6E655F; line-height: 1.8;">
+    Hello {{ first_name }},
+</p>
+
+<p style="color: #6E655F; line-height: 1.8;">
+    Good news! Your LuxeLane order has been dispatched.
+</p>
+
+<div style="
+    background: #FAF8F5;
+    padding: 20px;
+    margin: 24px 0;
+">
+    <p><strong>Order reference:</strong> {{ order_reference }}</p>
+
+    {% if tracking_number %}
+    <p><strong>Tracking number:</strong> {{ tracking_number }}</p>
+    {% endif %}
+
+    {% if tracking_url %}
+    <p>
+        <a href="{{ tracking_url }}" style="color: #181512;">
+            Track your delivery
+        </a>
+    </p>
+    {% endif %}
+</div>
+
+{% endblock %}

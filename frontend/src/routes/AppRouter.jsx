@@ -11,6 +11,8 @@ import BagPage from "../pages/public/BagPage";
 import CheckoutPage from "../pages/CheckoutPage";
 import CheckoutSuccessPage from "../pages/CheckoutSuccessPage";
 import PaymentCallbackPage from "../pages/PaymentCallbackPage";
+import ForgotPasswordPage from "../pages/ForgotPasswordPage";
+import ResetPasswordPage from "../pages/ResetPasswordPage";
 
 const router = createBrowserRouter([
   {
@@ -138,8 +140,16 @@ const router = createBrowserRouter([
         element: <CheckoutSuccessPage />,
       },
       {
-        path:"/payment/callback",
-        element: <PaymentCallbackPage/>
+        path: "payment/callback",
+        element: <PaymentCallbackPage />,
+      },
+      {
+        path: "forgot-password",
+        element: <ForgotPasswordPage />,
+      },
+      {
+        path: "reset-password",
+        element: <ResetPasswordPage />,
       },
       {
         path: "*",
