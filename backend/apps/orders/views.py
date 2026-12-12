@@ -1,15 +1,26 @@
+
 from django.db import transaction
+from django.utils import timezone
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.conf import settings
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
-from rest_framework.permissions import AllowAny
+from rest_framework import status, generics, serializers
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.exceptions import NotFound, ValidationError as DRFValidationError
+from rest_framework.throttling import AnonRateThrottle
 
-from apps.orders.models import Order, OrderItem
-from apps.orders.serializers import CheckoutSerializer
+from apps.orders.models import Order, OrderItem, OrderStatusHistory
+from apps.orders.serializers import (
+    CheckoutSerializer,
+    OrderListSerializer,
+    OrderDetailSerializer,
+    OrderTrackingUpdateSerializer,
+)
 from apps.orders.services.checkout import calculate_checkout
+from apps.orders.permissions import IsLuxeLaneAdmin
+from apps.orders.pagination import OrderPagination
 from apps.core.services.email_service import queue_email, send_queued_email
 
 from apps.cart.services import get_request_cart
@@ -89,6 +100,13 @@ class CheckoutView(APIView):
                     payment_status=Order.PaymentStatus.PENDING,
                 )
 
+                OrderStatusHistory.objects.create(
+                    order=order,
+                    previous_status="",
+                    new_status=order.status,
+                    note="Order placed successfully.",
+                )
+
                 order_items = []
 
                 for item in totals["items"]:
@@ -159,7 +177,6 @@ class CheckoutView(APIView):
                 idempotency_key=f"order-confirmation:{order.reference}",
             )
 
-            # Trigger the actual send
             send_queued_email(email_record.pk)
 
             return Response(
@@ -189,3 +206,163 @@ class CheckoutView(APIView):
                 {"detail": detail},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
+
+class CustomerOrderListView(generics.ListAPIView):
+    serializer_class = OrderListSerializer
+    permission_classes = [IsAuthenticated]
+    pagination_class = OrderPagination
+
+    def get_queryset(self):
+        return (
+            Order.objects
+            .filter(user=self.request.user)
+            .prefetch_related("items")
+            .order_by("-created_at")
+        )
+
+
+class CustomerOrderDetailView(generics.RetrieveAPIView):
+    serializer_class = OrderDetailSerializer
+    permission_classes = [IsAuthenticated]
+    lookup_field = "reference"
+
+    def get_queryset(self):
+        return (
+            Order.objects
+            .filter(user=self.request.user)
+            .prefetch_related(
+                "items",
+                "status_history",
+            )
+        )
+
+
+class GuestOrderLookupThrottle(AnonRateThrottle):
+    scope = "guest_order_lookup"
+    rate = "5/hour"
+
+
+class GuestOrderLookupSerializer(serializers.Serializer):
+    reference = serializers.UUIDField()
+    email = serializers.EmailField()
+
+
+class GuestOrderLookupView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [GuestOrderLookupThrottle]
+
+    def post(self, request):
+        serializer = GuestOrderLookupSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        reference = serializer.validated_data["reference"]
+        email = serializer.validated_data["email"]
+
+        try:
+            order = (
+                Order.objects
+                .prefetch_related("items", "status_history")
+                .get(
+                    reference=reference,
+                    email__iexact=email,
+                )
+            )
+        except Order.DoesNotExist:
+            return Response(
+                {"detail": "No order found with that reference and email."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        order_data = OrderDetailSerializer(order).data
+
+        return Response(
+            {
+                "message": "Order found.",
+                "order": order_data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+
+class AdminOrderTrackingView(APIView):
+    permission_classes = [
+        IsAuthenticated,
+        IsLuxeLaneAdmin,
+    ]
+
+    @transaction.atomic
+    def patch(self, request, reference):
+        try:
+            order = (
+                Order.objects
+                .select_for_update()
+                .get(reference=reference)
+            )
+        except Order.DoesNotExist:
+            raise NotFound("Order not found.")
+
+        serializer = OrderTrackingUpdateSerializer(
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        new_status = data.get("status")
+
+        if new_status in (Order.Status.SHIPPED, Order.Status.DELIVERED):
+            if order.payment_status != Order.PaymentStatus.PAID:
+                raise DRFValidationError(
+                    "You cannot dispatch or deliver an unpaid order."
+                )
+
+        if new_status == Order.Status.SHIPPED:
+            tracking_num = data.get(
+                "tracking_number",
+                order.tracking_number,
+            )
+            if not tracking_num:
+                raise DRFValidationError(
+                    "A tracking number is required before marking an order as shipped."
+                )
+
+        previous_status = order.status
+
+        if "courier_name" in data:
+            order.courier_name = data["courier_name"]
+        if "tracking_number" in data:
+            order.tracking_number = data["tracking_number"]
+        if "tracking_url" in data:
+            order.tracking_url = data["tracking_url"]
+        if "estimated_delivery_date" in data:
+            order.estimated_delivery_date = data["estimated_delivery_date"]
+        if "fulfilment_note" in data:
+            order.fulfilment_note = data["fulfilment_note"]
+
+        if new_status and new_status != previous_status:
+            order.status = new_status
+
+            if new_status == Order.Status.SHIPPED:
+                order.shipped_at = timezone.now()
+            elif new_status == Order.Status.DELIVERED:
+                order.delivered_at = timezone.now()
+
+        order.save()
+
+        if new_status and new_status != previous_status:
+            OrderStatusHistory.objects.create(
+                order=order,
+                previous_status=previous_status,
+                new_status=new_status,
+                note=data.get("fulfilment_note", ""),
+                changed_by=request.user,
+            )
+
+        return Response(
+            {
+                "message": "Order tracking updated successfully.",
+                "order": OrderDetailSerializer(order).data,
+            },
+            status=status.HTTP_200_OK,
+        )

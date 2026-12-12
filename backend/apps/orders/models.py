@@ -1,4 +1,3 @@
-
 import uuid
 
 from django.conf import settings
@@ -98,6 +97,16 @@ class Order(models.Model):
     )
 
     customer_note = models.TextField(blank=True)
+    
+    # Courier and delivery tracking
+    courier_name = models.CharField(max_length=120, blank=True)
+    tracking_number = models.CharField(max_length=150, blank=True)
+    tracking_url = models.URLField(max_length=500, blank=True)
+    shipped_at = models.DateTimeField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+    estimated_delivery_date = models.DateField(null=True, blank=True)
+    fulfilment_note = models.TextField(blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -158,3 +167,38 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.product_name} x {self.quantity}"
+
+
+class OrderStatusHistory(models.Model):
+    order = models.ForeignKey(
+        "orders.Order",
+        on_delete=models.CASCADE,
+        related_name="status_history",
+    )
+
+    previous_status = models.CharField(
+        max_length=30,
+        blank=True,
+    )
+
+    new_status = models.CharField(
+        max_length=30,
+    )
+
+    note = models.TextField(blank=True)
+
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="order_status_updates",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.order.reference}: {self.previous_status} -> {self.new_status}"

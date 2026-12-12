@@ -289,6 +289,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # DJANGO REST FRAMEWORK
 # --------------------------------------------------
 
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework_simplejwt.authentication.JWTAuthentication",
@@ -306,20 +307,16 @@ REST_FRAMEWORK = {
         "anon": "100/hour",
         "login": "10/hour",
         "registration": "10/hour",
+        "guest_order_lookup": "5/hour",
     },
 
-    "DEFAULT_FILTER_BACKENDS": [
-        "django_filters.rest_framework.DjangoFilterBackend",
-        "rest_framework.filters.SearchFilter",
-        "rest_framework.filters.OrderingFilter",
-    ],
-
     "DEFAULT_PAGINATION_CLASS": (
-        "apps.catalog.pagination.StandardResultsPagination"
+        "rest_framework.pagination.PageNumberPagination"
     ),
 
-    "PAGE_SIZE": 24,
+    "PAGE_SIZE": 10,
 }
+
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
