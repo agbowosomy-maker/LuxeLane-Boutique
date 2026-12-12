@@ -1,15 +1,15 @@
-
 from django.db import transaction
 from django.utils import timezone
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.conf import settings
+from django.shortcuts import get_object_or_404
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, generics, serializers
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.exceptions import NotFound, ValidationError as DRFValidationError
-from rest_framework.throttling import AnonRateThrottle
+from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 
 from apps.orders.models import Order, OrderItem, OrderStatusHistory
 from apps.orders.serializers import (
@@ -17,6 +17,7 @@ from apps.orders.serializers import (
     OrderListSerializer,
     OrderDetailSerializer,
     OrderTrackingUpdateSerializer,
+    OrderReceiptSerializer,
 )
 from apps.orders.services.checkout import calculate_checkout
 from apps.orders.permissions import IsLuxeLaneAdmin
@@ -283,6 +284,54 @@ class GuestOrderLookupView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class OrderReceiptView(APIView):
+    """
+    Public receipt endpoint.
+
+    - Authenticated users: can only view receipts for their own orders.
+    - Guests: must supply ?email=... that matches the order email.
+    - Guest attempts are throttled (scope: guest_order_lookup) to
+      prevent email guessing.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get_throttles(self):
+        if not self.request.user.is_authenticated:
+            self.throttle_scope = "guest_order_lookup"
+            return [ScopedRateThrottle()]
+        return []
+
+    def get(self, request, reference):
+        order = get_object_or_404(
+            Order.objects.prefetch_related("items"),
+            reference=reference,
+        )
+
+        if request.user.is_authenticated:
+            if order.user_id != request.user.id:
+                return Response(
+                    {"detail": "Receipt not available."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+        else:
+            supplied_email = request.query_params.get(
+                "email", ""
+            ).strip().lower()
+
+            if (
+                order.user_id is not None
+                or supplied_email != order.email.lower()
+            ):
+                return Response(
+                    {"detail": "Receipt not available."},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+        serializer = OrderReceiptSerializer(order)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class AdminOrderTrackingView(APIView):

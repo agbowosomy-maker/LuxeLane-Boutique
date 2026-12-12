@@ -53,7 +53,8 @@ INSTALLED_APPS = [
     "apps.cart.apps.CartConfig",
     "apps.loyalty.apps.LoyaltyConfig",
     "apps.orders.apps.OrdersConfig",
-    "apps.payments.apps.PaymentsConfig"
+    "apps.payments.apps.PaymentsConfig",
+    "apps.returns.apps.ReturnsConfig"
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -61,6 +62,8 @@ AUTH_USER_MODEL = "accounts.User"
 FREE_DELIVERY_THRESHOLD = 100000
 
 GIFT_WRAP_FEE = 2000
+
+RETURN_WINDOW_DAYS = 14
 
 LOYALTY_POINTS_PER_NAIRA = 0.001
 LOYALTY_POINT_VALUE_NGN = 10

@@ -195,7 +195,7 @@ class OrderDetailSerializer(serializers.ModelSerializer):
 
 
 # ---------------------------------------------------------
-# ORDER UPDATE SERIALIZERS (NEW)
+# ORDER UPDATE SERIALIZERS
 # ---------------------------------------------------------
 
 class OrderTrackingUpdateSerializer(serializers.Serializer):
@@ -226,3 +226,57 @@ class OrderTrackingUpdateSerializer(serializers.Serializer):
         required=False,
         allow_blank=True,
     )
+
+
+# ---------------------------------------------------------
+# ORDER RECEIPT SERIALIZERS (NEW)
+# ---------------------------------------------------------
+
+class ReceiptItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderItem
+        fields = [
+            "product_name",
+            "brand_name",
+            "sku",
+            "variant_description",
+            "unit_price_at_purchase",
+            "quantity",
+            "line_total",
+        ]
+        read_only_fields = fields
+
+
+class OrderReceiptSerializer(serializers.ModelSerializer):
+    items = ReceiptItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+        fields = [
+            "reference",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "street_address",
+            "city",
+            "state",
+            "landmark",
+            "delivery_method",
+            "pickup_location",
+            "subtotal",
+            "coupon_code",
+            "coupon_discount",
+            "points_redeemed",
+            "points_discount",
+            "gift_wrap",
+            "gift_message",
+            "gift_wrap_fee",
+            "delivery_fee",
+            "total",
+            "status",
+            "payment_status",
+            "items",
+            "created_at",
+        ]
+        read_only_fields = fields
