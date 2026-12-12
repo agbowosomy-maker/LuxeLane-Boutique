@@ -39,4 +39,9 @@ urlpatterns = [
     path("api/returns/",
         include("apps.returns.urls"),
     ),
+
+    path(
+        "api/admin/",
+        include("apps.admin_dashboard.urls")
+    ),
 ]

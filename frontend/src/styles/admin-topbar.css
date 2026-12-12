@@ -1,0 +1,128 @@
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  min-height: 76px;
+  padding: 0 42px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5DFD7;
+}
+
+.admin-topbar__left,
+.admin-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.admin-topbar__menu {
+  display: none;
+  padding: 7px;
+  background: none;
+  border: none;
+  color: #181512;
+  cursor: pointer;
+}
+
+.admin-topbar__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #6E655F;
+  font-size: 12px;
+}
+
+.admin-topbar__breadcrumb strong {
+  color: #181512;
+  font-weight: 600;
+}
+
+.admin-topbar__separator {
+  color: #C9C1B7;
+}
+
+.admin-topbar__notification {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: #FAF8F5;
+  border: 1px solid #E5DFD7;
+  color: #6E655F;
+  cursor: default;
+}
+
+.admin-topbar__profile {
+  padding-left: 19px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-left: 1px solid #E5DFD7;
+}
+
+.admin-topbar__avatar {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  background: #F1ECE6;
+  border: 1px solid #E5DFD7;
+  border-radius: 50%;
+  color: #8C6335;
+}
+
+.admin-topbar__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-topbar__identity strong {
+  color: #181512;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-topbar__identity span {
+  color: #6E655F;
+  font-size: 10px;
+}
+
+@media (max-width: 900px) {
+  .admin-topbar {
+    min-height: 68px;
+    padding: 0 24px;
+  }
+
+  .admin-topbar__menu {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 550px) {
+  .admin-topbar {
+    padding: 0 15px;
+  }
+
+  .admin-topbar__left,
+  .admin-topbar__right {
+    gap: 10px;
+  }
+
+  .admin-topbar__profile {
+    padding-left: 10px;
+  }
+
+  .admin-topbar__identity {
+    display: none;
+  }
+
+  .admin-topbar__breadcrumb {
+    font-size: 11px;
+  }
+}

@@ -1,6 +1,10 @@
 import { createBrowserRouter } from "react-router-dom";
 
+// Layouts
 import RootLayout from "../layouts/RootLayout";
+import AdminLayout from "../layouts/AdminLayout";
+
+// Customer Pages
 import NotFound from "../pages/public/NotFound";
 import Offline from "../pages/public/Offline";
 import RoutePlaceholder from "../pages/RoutePlaceholder";
@@ -17,13 +21,12 @@ import AccountOrdersPage from "../pages/AccountOrdersPage";
 import OrderDetailPage from "../pages/OrderDetailPage";
 import GuestOrderLookupPage from "../pages/GuestOrderLookupPage";
 import OrderReceiptPage from "../pages/OrderReceiptPage";
-import ProtectedRoute from "../components/ProtectedRoute";
 import ReturnRequestPage from "../pages/ReturnRequestPage";
 import MyReturnsPage from "../pages/MyReturnsPage";
 import ReturnDetailPage from "../pages/ReturnDetailPage";
 import RecoverCartPage from "../pages/RecoverCartPage";
 
-// NEW ACCOUNT IMPORTS
+// Account Pages
 import AccountDashboardPage from "../pages/account/AccountDashboardPage";
 import ProfilePage from "../pages/account/ProfilePage";
 import AddressBookPage from "../pages/account/AddressBookPage";
@@ -31,7 +34,19 @@ import StylePreferencesPage from "../pages/account/StylePreferencesPage";
 import WishlistPage from "../pages/account/WishlistPage";
 import MyReviewsPage from "../pages/account/MyReviewsPage";
 
+// Admin Pages
+import AdminLoginPage from "../pages/admin/AdminLoginPage";
+import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
+import AdminAccessDeniedPage from "../pages/admin/AdminAccessDeniedPage";
+
+// Protected Routes
+import ProtectedRoute from "../components/ProtectedRoute";
+import AdminProtectedRoute from "../components/admin/AdminProtectedRoute";
+
 const router = createBrowserRouter([
+  // ---------------------------------------------------------
+  // CUSTOMER / PUBLIC ROUTES
+  // ---------------------------------------------------------
   {
     path: "/",
     element: <RootLayout />,
@@ -69,9 +84,7 @@ const router = createBrowserRouter([
         ),
       },
       
-      // ---------------------------------------------------------
-      // PROTECTED ACCOUNT ROUTES
-      // ---------------------------------------------------------
+      // Protected Account Routes
       {
         path: "account",
         element: (
@@ -169,14 +182,11 @@ const router = createBrowserRouter([
         ),
       },
 
-      // ---------------------------------------------------------
-      // PUBLIC & OTHER ROUTES
-      // ---------------------------------------------------------
+      // Public / Other Routes
       {
         path: "track-order",
         element: <GuestOrderLookupPage />,
       },
-      // Kept this route for backward compatibility, but it now points to the new Protected Wishlist Page
       {
         path: "wishlist",
         element: (
@@ -195,57 +205,27 @@ const router = createBrowserRouter([
       },
       {
         path: "contact",
-        element: (
-          <RoutePlaceholder
-            title="Contact Us"
-            description="Get in touch with LuxeLane."
-          />
-        ),
+        element: <RoutePlaceholder title="Contact Us" description="Get in touch with LuxeLane." />,
       },
       {
         path: "shipping",
-        element: (
-          <RoutePlaceholder
-            title="Shipping Information"
-            description="Learn about delivery options."
-          />
-        ),
+        element: <RoutePlaceholder title="Shipping Information" description="Learn about delivery options." />,
       },
       {
         path: "returns",
-        element: (
-          <RoutePlaceholder
-            title="Returns & Exchanges"
-            description="Information about returns and exchanges."
-          />
-        ),
+        element: <RoutePlaceholder title="Returns & Exchanges" description="Information about returns and exchanges." />,
       },
       {
         path: "faq",
-        element: (
-          <RoutePlaceholder
-            title="Frequently Asked Questions"
-            description="Answers to common customer questions."
-          />
-        ),
+        element: <RoutePlaceholder title="Frequently Asked Questions" description="Answers to common customer questions." />,
       },
       {
         path: "privacy",
-        element: (
-          <RoutePlaceholder
-            title="Privacy Policy"
-            description="How LuxeLane handles customer information."
-          />
-        ),
+        element: <RoutePlaceholder title="Privacy Policy" description="How LuxeLane handles customer information." />,
       },
       {
         path: "terms",
-        element: (
-          <RoutePlaceholder
-            title="Terms & Conditions"
-            description="The terms governing the use of LuxeLane."
-          />
-        ),
+        element: <RoutePlaceholder title="Terms & Conditions" description="The terms governing the use of LuxeLane." />,
       },
       {
         path: "offline",
@@ -277,14 +257,37 @@ const router = createBrowserRouter([
       },
     ],
   },
+
+  // ---------------------------------------------------------
+  // ADMIN ROUTES
+  // ---------------------------------------------------------
+  
+  // 1. Admin Login (Public)
   {
-    path: "/admin",
-    element: (
-      <RoutePlaceholder
-        title="Admin Dashboard"
-        description="LuxeLane administration."
-      />
-    ),
+    path: "/admin/login",
+    element: <AdminLoginPage />,
+  },
+  
+  // 2. Admin Access Denied (Public)
+  {
+    path: "/admin/access-denied",
+    element: <AdminAccessDeniedPage />,
+  },
+
+  // 3. Protected Admin Routes
+  {
+    element: <AdminProtectedRoute />, // Checks if user is staff/admin
+    children: [
+      {
+        element: <AdminLayout />, // Renders the sidebar/header for admin
+        children: [
+          {
+            path: "/admin",
+            element: <AdminDashboardPage />,
+          },
+        ],
+      },
+    ],
   },
 ]);
 

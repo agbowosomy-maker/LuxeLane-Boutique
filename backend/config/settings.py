@@ -54,7 +54,8 @@ INSTALLED_APPS = [
     "apps.orders.apps.OrdersConfig",
     "apps.payments.apps.PaymentsConfig",
     "apps.returns.apps.ReturnsConfig",
-    "apps.reviews.apps.ReviewsConfig"
+    "apps.reviews.apps.ReviewsConfig",
+    "apps.admin_dashboard.apps.AdminDashboardConfig"
 ]
 
 AUTH_USER_MODEL = "accounts.User"
