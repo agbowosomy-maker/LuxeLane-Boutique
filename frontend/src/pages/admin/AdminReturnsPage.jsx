@@ -1,35 +1,37 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
-  getAdminReturns,
-  updateReturnRequest,
-} from "../../services/returnService";
+  RefreshCw,
+  PackageCheck,
+  ClipboardList,
+} from "lucide-react";
 
+import adminOrderService from "../../services/adminOrderService";
 import "../../styles/admin-returns.css";
 
-const STATUSES = [
-  "SUBMITTED",
-  "UNDER_REVIEW",
-  "APPROVED",
-  "REJECTED",
-  "ITEM_RECEIVED",
-  "COMPLETED",
-  "CANCELLED",
-];
+
+const readableStatus = (value) =>
+  (value || "UNKNOWN").replaceAll("_", " ");
+
+
+async function fetchReturnsList() {
+  const response = await adminOrderService.getReturns();
+  return response.data.results || response.data;
+}
+
 
 export default function AdminReturnsPage() {
   const [returns, setReturns] = useState([]);
-  const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState("");
 
-  const refreshReturns = async () => {
+  const loadReturns = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
     try {
-      setLoading(true);
-      const data = await getAdminReturns(filter);
-      setReturns(data.results || data);
-      setError("");
+      const rows = await fetchReturnsList();
+      setReturns(rows);
     } catch (err) {
       setError(
         err.response?.data?.detail ||
@@ -38,156 +40,206 @@ export default function AdminReturnsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    let isMounted = true;
+    let active = true;
 
-    const fetchInitialReturns = async () => {
-      try {
-        const data = await getAdminReturns(filter);
-        if (isMounted) {
-          setReturns(data.results || data);
-          setError("");
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(
-            err.response?.data?.detail ||
-            "Unable to load return requests."
-          );
-        }
-      } finally {
-        if (isMounted) {
+    Promise.resolve()
+      .then(() => {
+        if (!active) return null;
+        setLoading(true);
+        setError("");
+        return fetchReturnsList();
+      })
+      .then((rows) => {
+        if (!active || !rows) return;
+        setReturns(rows);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err.response?.data?.detail ||
+          "Unable to load return requests."
+        );
+      })
+      .finally(() => {
+        if (active) {
           setLoading(false);
         }
-      }
-    };
-
-    fetchInitialReturns();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [filter]);
-
-  const handleFilterChange = (event) => {
-    setLoading(true);
-    setFilter(event.target.value);
-  };
-
-  const handleStatusChange = async (reference, newStatus) => {
-    const note = window.prompt("Add an administrative note:");
-
-    if (note === null) return;
-
-    try {
-      setSaving(reference);
-
-      await updateReturnRequest(reference, {
-        status: newStatus,
-        admin_note: note,
       });
 
-      await refreshReturns();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const updateReturn = async (returnId, data) => {
+    setError("");
+
+    try {
+      await adminOrderService.updateReturn(
+        returnId,
+        data
+      );
+
+      await loadReturns();
     } catch (err) {
       setError(
         err.response?.data?.detail ||
-        "Unable to update this request."
+        "Unable to update this return request."
       );
-    } finally {
-      setSaving("");
     }
   };
 
   return (
-    <main className="admin-returns">
-      <header>
-        <span>LU X E L A N E / ADMINISTRATION</span>
-        <h1>Returns & Exchanges</h1>
-        <p>Review customer return and exchange requests.</p>
-      </header>
+    <div className="admin-returns">
 
-      <div className="admin-return-toolbar">
-        <label>
-          Filter requests
-          <select
-            value={filter}
-            onChange={handleFilterChange}
-          >
-            <option value="">All requests</option>
-            {STATUSES.map((item) => (
-              <option key={item} value={item}>
-                {item.replaceAll("_", " ")}
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="admin-returns-heading">
+        <div>
+          <span>AFTER-SALES MANAGEMENT</span>
+          <h1>Returns</h1>
+          <p>
+            Review and manage customer return requests.
+          </p>
+        </div>
 
-        <button onClick={refreshReturns}>Refresh</button>
+        <button
+          onClick={loadReturns}
+          disabled={loading}
+        >
+          <RefreshCw size={16} />
+          Refresh
+        </button>
       </div>
 
-      {error && <p className="admin-return-error">{error}</p>}
-
-      {loading ? (
-        <p>Loading requests...</p>
-      ) : returns.length === 0 ? (
-        <p>No requests found.</p>
-      ) : (
-        <div className="admin-return-list">
-          {returns.map((item) => {
-            const nextStatuses = {
-              SUBMITTED: ["UNDER_REVIEW", "APPROVED", "REJECTED"],
-              UNDER_REVIEW: ["APPROVED", "REJECTED"],
-              APPROVED: ["ITEM_RECEIVED", "CANCELLED"],
-              ITEM_RECEIVED: ["COMPLETED"],
-            };
-
-            return (
-              <article key={item.reference}>
-                <div>
-                  <span>Request</span>
-                  <strong>{item.reference}</strong>
-                </div>
-
-                <div>
-                  <span>Order</span>
-                  <strong>{item.order}</strong>
-                </div>
-
-                <div>
-                  <span>Customer</span>
-                  <strong>{item.customer_email}</strong>
-                </div>
-
-                <div>
-                  <span>Type</span>
-                  <strong>{item.request_type}</strong>
-                </div>
-
-                <div>
-                  <span>Current status</span>
-                  <strong>{item.status.replaceAll("_", " ")}</strong>
-                </div>
-
-                <div className="admin-return-actions">
-                  {(nextStatuses[item.status] || []).map((next) => (
-                    <button
-                      key={next}
-                      disabled={saving === item.reference}
-                      onClick={() =>
-                        handleStatusChange(item.reference, next)
-                      }
-                    >
-                      {next.replaceAll("_", " ")}
-                    </button>
-                  ))}
-                </div>
-              </article>
-            );
-          })}
+      {error && (
+        <div className="admin-returns-error">
+          {error}
         </div>
       )}
-    </main>
+
+      <section className="admin-returns-panel">
+        <div className="admin-returns-panel-heading">
+          <h2>Return requests</h2>
+          <span>{returns.length} loaded requests</span>
+        </div>
+
+        {loading ? (
+          <div className="admin-returns-empty">
+            Loading return requests...
+          </div>
+        ) : returns.length ? (
+          <div className="admin-returns-list">
+            {returns.map((item) => (
+              <article
+                className="admin-return-card"
+                key={item.id}
+              >
+                <div className="admin-return-card-heading">
+                  <div>
+                    <span>RETURN REQUEST</span>
+                    <h3>#{item.id}</h3>
+                  </div>
+
+                  <strong className="admin-return-status">
+                    {readableStatus(item.status)}
+                  </strong>
+                </div>
+
+                <div className="admin-return-information">
+                  <div>
+                    <small>Order reference</small>
+                    <strong>
+                      {item.order_reference ||
+                        item.order?.reference ||
+                        "—"}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Customer</small>
+                    <strong>
+                      {item.customer_email ||
+                        item.order?.email ||
+                        "—"}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <small>Reason</small>
+                    <strong>
+                      {item.reason || "Not provided"}
+                    </strong>
+                  </div>
+                </div>
+
+                {item.customer_note && (
+                  <p className="admin-return-note">
+                    {item.customer_note}
+                  </p>
+                )}
+
+                {item.evidence && (
+                  <a
+                    className="admin-return-evidence"
+                    href={item.evidence}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    View customer evidence
+                  </a>
+                )}
+
+                <div className="admin-return-actions">
+                  {item.status === "REQUESTED" && (
+                    <>
+                      <button
+                        onClick={() =>
+                          updateReturn(item.id, {
+                            status: "APPROVED",
+                          })
+                        }
+                      >
+                        Approve request
+                      </button>
+
+                      <button
+                        className="admin-return-reject"
+                        onClick={() =>
+                          updateReturn(item.id, {
+                            status: "REJECTED",
+                          })
+                        }
+                      >
+                        Reject request
+                      </button>
+                    </>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="admin-returns-empty">
+            <ClipboardList size={30} />
+            <p>No return requests have been submitted.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="admin-returns-note">
+        <PackageCheck size={21} />
+        <div>
+          <strong>Inventory inspection reminder</strong>
+          <p>
+            Approving a return does not automatically add stock.
+            Received items must be inspected and marked
+            restockable before inventory is increased.
+          </p>
+        </div>
+      </section>
+
+    </div>
   );
 }

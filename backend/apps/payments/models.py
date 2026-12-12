@@ -1,5 +1,7 @@
 import uuid
+from decimal import Decimal
 
+from django.conf import settings
 from django.db import models
 
 
@@ -35,11 +37,17 @@ class Payment(models.Model):
         decimal_places=2,
     )
 
-    # NEW FIELD: Tracks cumulative refunded amount in Naira
+    # Tracks cumulative refunded amount in Naira
     refunded_amount = models.DecimalField(
         max_digits=12,
         decimal_places=2,
-        default=0,
+        default=Decimal("0.00"),
+    )
+
+    # Tracks the timestamp of the last refund
+    last_refunded_at = models.DateTimeField(
+        null=True,
+        blank=True,
     )
 
     currency = models.CharField(
@@ -109,7 +117,6 @@ class PaymentEvent(models.Model):
 
     event_type = models.CharField(max_length=100)
 
-    # A stable identifier supplied by the provider, where available.
     provider_event_id = models.CharField(
         max_length=255,
         blank=True,
@@ -118,7 +125,6 @@ class PaymentEvent(models.Model):
 
     payload_hash = models.CharField(max_length=64)
 
-    # You likely want to track the status of processing this event
     status = models.CharField(
         max_length=20,
         choices=ProcessingStatus.choices,
@@ -130,3 +136,89 @@ class PaymentEvent(models.Model):
 
     def __str__(self):
         return f"{self.event_type} ({self.event_id})"
+
+
+# ---------------------------------------------------------
+# NEW MODEL: PAYMENT REFUND AUDIT TRAIL
+# ---------------------------------------------------------
+
+class PaymentRefund(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        SUCCESS = "SUCCESS", "Successful"
+        FAILED = "FAILED", "Failed"
+
+    payment = models.ForeignKey(
+        "payments.Payment",
+        on_delete=models.PROTECT,
+        related_name="refunds",
+    )
+
+    order = models.ForeignKey(
+        "orders.Order",
+        on_delete=models.PROTECT,
+        related_name="refunds",
+    )
+
+    reference = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False,
+    )
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+    )
+
+    reason = models.CharField(
+        max_length=255,
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+
+    provider_reference = models.CharField(
+        max_length=150,
+        blank=True,
+    )
+
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="requested_payment_refunds",
+    )
+
+    response_data = models.JSONField(
+        default=dict,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    completed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["payment", "status"]
+            ),
+            models.Index(
+                fields=["order", "created_at"]
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"Refund {self.reference} - "
+            f"{self.amount} NGN"
+        )

@@ -1,4 +1,3 @@
-
 from django.urls import path
 
 from .views import (
@@ -7,6 +6,7 @@ from .views import (
     CreateReturnRequestView,
     AdminReturnListView,
     AdminReturnUpdateView,
+    AdminReturnRestockView,
 )
 
 urlpatterns = [
@@ -34,5 +34,10 @@ urlpatterns = [
         "admin/<uuid:reference>/",
         AdminReturnUpdateView.as_view(),
         name="admin-return-update",
+    ),
+    path(
+        "admin/inspections/<int:inspection_id>/restock/",
+        AdminReturnRestockView.as_view(),
+        name="admin-return-restock",
     ),
 ]

@@ -335,6 +335,50 @@ class OrderReceiptView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
+class AdminOrderListView(generics.ListAPIView):
+    serializer_class = OrderListSerializer
+    permission_classes = [
+        IsAuthenticated,
+        IsLuxeLaneAdmin,
+    ]
+    pagination_class = OrderPagination
+
+    def get_queryset(self):
+        queryset = (
+            Order.objects
+            .prefetch_related("items")
+            .order_by("-created_at")
+        )
+
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+
+        payment_status = self.request.query_params.get("payment_status")
+        if payment_status:
+            queryset = queryset.filter(payment_status=payment_status)
+
+        return queryset
+
+
+class AdminOrderDetailView(generics.RetrieveAPIView):
+    serializer_class = OrderDetailSerializer
+    permission_classes = [
+        IsAuthenticated,
+        IsLuxeLaneAdmin,
+    ]
+    lookup_field = "reference"
+
+    def get_queryset(self):
+        return (
+            Order.objects
+            .prefetch_related(
+                "items",
+                "status_history",
+            )
+        )
+
+
 class AdminOrderTrackingView(APIView):
     permission_classes = [
         IsAuthenticated,

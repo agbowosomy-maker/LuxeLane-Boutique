@@ -5,12 +5,12 @@ import {
   Package,
   Users,
   Star,
-  RotateCcw,
   BarChart3,
   Settings,
   LogOut,
   X,
   Boxes,
+  PackageCheck,
 } from "lucide-react";
 
 import "../../styles/admin-sidebar.css";
@@ -58,7 +58,7 @@ const navigationGroups = [
       {
         label: "Returns",
         path: "/admin/returns",
-        icon: RotateCcw,
+        icon: PackageCheck,
       },
       {
         label: "Analytics",

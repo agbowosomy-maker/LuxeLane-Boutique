@@ -41,6 +41,9 @@ import AdminAccessDeniedPage from "../pages/admin/AdminAccessDeniedPage";
 import AdminAnalyticsPage from "../pages/admin/AdminAnalyticsPage";
 import AdminProductsPage from "../pages/admin/AdminProductsPage";
 import AdminInventoryPage from "../pages/admin/AdminInventoryPage";
+import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
+import AdminOrderDetailPage from "../pages/admin/AdminOrderDetailPage";
+import AdminReturnsPage from "../pages/admin/AdminReturnsPage";
 
 // Protected Routes
 import ProtectedRoute from "../components/ProtectedRoute";
@@ -299,6 +302,19 @@ const router = createBrowserRouter([
           {
             path: "/admin/inventory",
             element: <AdminInventoryPage />,
+          },
+          // NEW ROUTES
+          {
+            path: "/admin/orders",
+            element: <AdminOrdersPage />,
+          },
+          {
+            path: "/admin/orders/:reference",
+            element: <AdminOrderDetailPage />,
+          },
+          {
+            path: "/admin/returns",
+            element: <AdminReturnsPage />,
           },
         ],
       },

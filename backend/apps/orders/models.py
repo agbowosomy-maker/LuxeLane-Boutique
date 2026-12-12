@@ -112,6 +112,12 @@ class Order(models.Model):
     delivered_at = models.DateTimeField(null=True, blank=True)
     estimated_delivery_date = models.DateField(null=True, blank=True)
     fulfilment_note = models.TextField(blank=True)
+    
+    # NEW FIELD: Prevents double-restocking during cancellation
+    stock_restored_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

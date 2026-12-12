@@ -17,7 +17,10 @@ class ReturnRequest(models.Model):
         UNDER_REVIEW = "UNDER_REVIEW", "Under review"
         APPROVED = "APPROVED", "Approved"
         REJECTED = "REJECTED", "Rejected"
+        IN_TRANSIT = "IN_TRANSIT", "In Transit"
         ITEM_RECEIVED = "ITEM_RECEIVED", "Item received"
+        INSPECTED = "INSPECTED", "Inspected"
+        REFUND_PENDING = "REFUND_PENDING", "Refund Pending"
         COMPLETED = "COMPLETED", "Completed"
         CANCELLED = "CANCELLED", "Cancelled"
 
@@ -68,6 +71,17 @@ class ReturnRequest(models.Model):
     )
 
     admin_note = models.TextField(blank=True)
+
+    # NEW: Warehouse inspection fields
+    inspection_note = models.TextField(
+        blank=True,
+        help_text="Notes from the warehouse inspection team."
+    )
+    
+    is_restockable = models.BooleanField(
+        default=False,
+        help_text="Whether the received item is suitable to be added back to inventory."
+    )
 
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -125,21 +139,18 @@ class ReturnRequestItem(models.Model):
         ]
 
     def clean(self):
-        """
-        Enforce the remaining quantity check at the model level.
-        This runs during full_clean(), preventing over-requesting
-        even if bypassing the API (e.g., through Django Admin).
-        """
         from django.db.models import Sum
         
-        # Only validate if we are creating a new item or updating quantity
         if not self.pk or 'quantity' in getattr(self, '_changed_fields', {}):
+            # Include all active statuses to prevent over-requesting
             active_statuses = [
                 ReturnRequest.Status.SUBMITTED,
                 ReturnRequest.Status.UNDER_REVIEW,
                 ReturnRequest.Status.APPROVED,
+                ReturnRequest.Status.IN_TRANSIT,
                 ReturnRequest.Status.ITEM_RECEIVED,
-                ReturnRequest.Status.COMPLETED,
+                ReturnRequest.Status.INSPECTED,
+                ReturnRequest.Status.REFUND_PENDING,
             ]
 
             already_requested = (
@@ -148,7 +159,7 @@ class ReturnRequestItem(models.Model):
                     order_item=self.order_item,
                     return_request__status__in=active_statuses,
                 )
-                .exclude(pk=self.pk)  # Exclude current instance if updating
+                .exclude(pk=self.pk)
                 .aggregate(total=Sum("quantity"))["total"]
                 or 0
             )
@@ -161,7 +172,6 @@ class ReturnRequestItem(models.Model):
                 })
 
     def save(self, *args, **kwargs):
-        # Run clean() automatically before saving
         self.full_clean()
         super().save(*args, **kwargs)
 

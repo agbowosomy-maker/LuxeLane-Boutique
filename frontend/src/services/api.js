@@ -2,6 +2,9 @@ import axios from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+console.log("LuxeLane API URL:", API_BASE_URL);
+console.log("Vite environment:", import.meta.env.MODE);
+
 const ACCESS_TOKEN_KEY =
   import.meta.env.VITE_ACCESS_TOKEN_KEY || "accessToken";
 

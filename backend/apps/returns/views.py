@@ -11,6 +11,8 @@ from rest_framework.views import APIView
 from rest_framework.throttling import AnonRateThrottle
 
 from apps.orders.models import Order, OrderItem
+from apps.admin_dashboard.permissions import IsLuxeLaneAdmin
+from apps.catalog.admin_tools.services import update_variant_stock
 
 from .models import (
     ReturnRequest,
@@ -241,7 +243,7 @@ class CreateReturnRequestView(APIView):
 
 
 class AdminReturnListView(generics.ListAPIView):
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [permissions.IsAuthenticated, IsLuxeLaneAdmin]
     serializer_class = ReturnRequestSerializer
 
     def get_queryset(self):
@@ -263,19 +265,26 @@ class AdminReturnListView(generics.ListAPIView):
 
 
 class AdminReturnUpdateView(APIView):
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [permissions.IsAuthenticated, IsLuxeLaneAdmin]
 
     ALLOWED_TRANSITIONS = {
         "SUBMITTED": ["UNDER_REVIEW", "APPROVED", "REJECTED"],
         "UNDER_REVIEW": ["APPROVED", "REJECTED"],
-        "APPROVED": ["ITEM_RECEIVED", "CANCELLED"],
-        "ITEM_RECEIVED": ["COMPLETED"],
+        "APPROVED": ["IN_TRANSIT", "ITEM_RECEIVED", "CANCELLED"],
+        "IN_TRANSIT": ["ITEM_RECEIVED"],
+        "ITEM_RECEIVED": ["INSPECTED"],
+        "INSPECTED": ["REFUND_PENDING", "COMPLETED"],
+        "REFUND_PENDING": ["COMPLETED"],
     }
 
     def patch(self, request, reference):
 
         new_status = request.data.get("status")
         note = request.data.get("admin_note", "")
+
+        # Fields for the inspection phase
+        inspection_note = request.data.get("inspection_note", "")
+        is_restockable = request.data.get("is_restockable", False)
 
         with transaction.atomic():
 
@@ -291,17 +300,23 @@ class AdminReturnUpdateView(APIView):
 
             if new_status not in allowed:
                 return Response(
-                    {"detail": "This status transition is not allowed."},
+                    {"detail": f"Cannot transition from {return_request.status} to {new_status}."},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
             previous_status = return_request.status
 
             return_request.status = new_status
-            return_request.admin_note = note
-            return_request.reviewed_by = request.user
+
+            if note:
+                return_request.admin_note = note
+
+            if new_status == "INSPECTED":
+                return_request.inspection_note = inspection_note
+                return_request.is_restockable = is_restockable
 
             if new_status in ["UNDER_REVIEW", "APPROVED", "REJECTED"]:
+                return_request.reviewed_by = request.user
                 return_request.reviewed_at = timezone.now()
 
             if new_status == "COMPLETED":
@@ -313,7 +328,7 @@ class AdminReturnUpdateView(APIView):
                 return_request=return_request,
                 previous_status=previous_status,
                 new_status=new_status,
-                note=note,
+                note=note or inspection_note,
                 changed_by=request.user,
             )
 
@@ -321,3 +336,57 @@ class AdminReturnUpdateView(APIView):
             "message": "Return request updated.",
             "status": return_request.status,
         })
+
+
+class AdminReturnRestockView(APIView):
+    permission_classes = [permissions.IsAuthenticated, IsLuxeLaneAdmin]
+
+    def post(self, request, inspection_id):
+        with transaction.atomic():
+            return_request = get_object_or_404(
+                ReturnRequest.objects.select_for_update().prefetch_related(
+                    "items__order_item__variant"
+                ),
+                pk=inspection_id,
+            )
+
+            if not return_request.is_restockable:
+                return Response(
+                    {"detail": "This return is not marked as restockable."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            restocked_items = []
+
+            for item in return_request.items.all():
+                variant = item.order_item.variant
+                if variant is not None:
+                    new_quantity = variant.stock_quantity + item.quantity
+                    update_variant_stock(
+                        variant.id,
+                        new_quantity,
+                        changed_by=request.user,
+                        reason=f"Restocked from return {return_request.reference}",
+                    )
+                    restocked_items.append({
+                        "variant_id": variant.id,
+                        "sku": variant.sku,
+                        "added_quantity": item.quantity,
+                        "new_stock_quantity": new_quantity,
+                    })
+
+            ReturnStatusHistory.objects.create(
+                return_request=return_request,
+                previous_status=return_request.status,
+                new_status=return_request.status,
+                note="Items restocked into inventory after inspection.",
+                changed_by=request.user,
+            )
+
+        return Response(
+            {
+                "message": "Inventory restocked successfully.",
+                "restocked_items": restocked_items,
+            },
+            status=status.HTTP_200_OK,
+        )

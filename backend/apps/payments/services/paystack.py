@@ -1,4 +1,3 @@
-
 from decimal import Decimal, ROUND_HALF_UP
 
 import requests
@@ -121,6 +120,49 @@ def verify_transaction(reference):
     if not result.get("status"):
         raise PaystackError(
             result.get("message", "Paystack verification failed.")
+        )
+
+    return result.get("data", {})
+
+
+# --- NEW: REFUND FUNCTION ---
+
+def refund_transaction(transaction_reference, amount):
+    """
+    Initiates a refund via Paystack.
+    Amount must be in Naira; it is converted to kobo here.
+    """
+    url = (
+        f"{settings.PAYSTACK_BASE_URL.rstrip('/')}"
+        "/refund"
+    )
+    
+    # Paystack expects the amount in kobo for refunds
+    amount_in_kobo = naira_to_kobo(amount)
+    
+    payload = {
+        "transaction": transaction_reference,
+        "amount": amount_in_kobo,
+    }
+
+    try:
+        response = requests.post(
+            url, 
+            json=payload, 
+            headers=paystack_headers(), 
+            timeout=20
+        )
+        response.raise_for_status()
+        result = response.json()
+
+    except requests.RequestException as exc:
+        raise PaystackError(
+            "Unable to connect to Paystack to process the refund."
+        ) from exc
+
+    if not result.get("status"):
+        raise PaystackError(
+            result.get("message", "Paystack could not process the refund.")
         )
 
     return result.get("data", {})
