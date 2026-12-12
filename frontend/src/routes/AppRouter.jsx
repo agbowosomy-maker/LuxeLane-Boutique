@@ -13,6 +13,9 @@ import CheckoutSuccessPage from "../pages/CheckoutSuccessPage";
 import PaymentCallbackPage from "../pages/PaymentCallbackPage";
 import ForgotPasswordPage from "../pages/ForgotPasswordPage";
 import ResetPasswordPage from "../pages/ResetPasswordPage";
+import AccountOrdersPage from "../pages/AccountOrdersPage";
+import OrderDetailPage from "../pages/OrderDetailPage";
+import GuestOrderLookupPage from "../pages/GuestOrderLookupPage";
 
 const router = createBrowserRouter([
   {
@@ -59,6 +62,18 @@ const router = createBrowserRouter([
             description="Manage your LuxeLane account."
           />
         ),
+      },
+      {
+        path: "account/orders",
+        element: <AccountOrdersPage />,
+      },
+      {
+        path: "account/orders/:reference",
+        element: <OrderDetailPage />,
+      },
+      {
+        path: "track-order",
+        element: <GuestOrderLookupPage />,
       },
       {
         path: "wishlist",

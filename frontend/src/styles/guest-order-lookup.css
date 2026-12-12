@@ -1,0 +1,79 @@
+
+.guest-order-lookup {
+    width: min(900px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 65px 0 90px;
+}
+
+.guest-order-lookup__form {
+    max-width: 540px;
+    margin: 0 auto;
+}
+
+.guest-order-lookup__form > p:first-child {
+    color: var(--color-accent);
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.guest-order-lookup h1 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 42px;
+    font-weight: 400;
+    margin: 12px 0;
+}
+
+.guest-order-lookup__form > p {
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+}
+
+.guest-order-lookup form {
+    display: grid;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.guest-order-lookup label {
+    font-size: 13px;
+}
+
+.guest-order-lookup input {
+    min-height: 48px;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+}
+
+.guest-order-lookup button {
+    min-height: 50px;
+    margin-top: 10px;
+    border: 0;
+    background: var(--color-text-primary);
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.guest-order-lookup button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.guest-order-lookup__error {
+    color: #A8383B !important;
+    margin-top: 16px;
+}
+
+.guest-order-lookup__result {
+    margin-top: 45px;
+    display: grid;
+    gap: 20px;
+}
+
+.guest-order-lookup__result article {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-border);
+}

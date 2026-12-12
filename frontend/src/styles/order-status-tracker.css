@@ -1,0 +1,76 @@
+
+.order-tracker {
+    padding: 28px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+}
+
+.order-tracker h3 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 400;
+    font-size: 25px;
+    color: var(--color-text-primary);
+    margin: 0 0 28px;
+}
+
+.order-tracker__steps {
+    display: grid;
+    gap: 26px;
+}
+
+.order-tracker__step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    color: var(--color-text-secondary);
+}
+
+.order-tracker__icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-background);
+}
+
+.order-tracker__step.is-complete .order-tracker__icon {
+    background: #2E6F40;
+    border-color: #2E6F40;
+    color: #FFFFFF;
+}
+
+.order-tracker__step.is-active .order-tracker__icon {
+    border-color: #B8864B;
+    color: #B8864B;
+}
+
+.order-tracker__step strong {
+    display: block;
+    margin: 3px 0 5px;
+    color: var(--color-text-primary);
+    font-size: 14px;
+}
+
+.order-tracker__step p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.order-tracker--exception {
+    border-left: 3px solid #A8383B;
+}
+
+@media (min-width: 700px) {
+    .order-tracker__steps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .order-tracker__step {
+        flex-direction: column;
+    }
+}

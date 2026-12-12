@@ -1,0 +1,92 @@
+
+.order-detail {
+    width: min(1000px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 55px 0 90px;
+}
+
+.order-detail__header {
+    margin-bottom: 35px;
+}
+
+.order-detail__header > a {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+}
+
+.order-detail__header h1 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 42px;
+    font-weight: 400;
+    margin: 22px 0 10px;
+}
+
+.order-detail__header p {
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.order-detail__tracking,
+.order-detail__items,
+.order-detail__summary,
+.order-detail__history {
+    margin-top: 24px;
+    padding: 26px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+}
+
+.order-detail h2 {
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0 0 22px;
+}
+
+.order-detail__items article {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.order-detail__items article p,
+.order-detail__summary p,
+.order-detail__tracking p {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.order-detail__items article strong {
+    color: var(--color-text-primary);
+}
+
+.order-detail__tracking a {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+}
+
+.order-detail__history article {
+    padding: 15px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.order-detail__history time {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+}
+
+@media (max-width: 550px) {
+    .order-detail__header h1 {
+        font-size: 34px;
+    }
+
+    .order-detail__tracking,
+    .order-detail__items,
+    .order-detail__summary,
+    .order-detail__history {
+        padding: 20px;
+    }
+}

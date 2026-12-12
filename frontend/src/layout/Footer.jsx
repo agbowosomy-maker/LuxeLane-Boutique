@@ -104,6 +104,7 @@ function Footer() {
           <Link to="/shipping">Shipping Information</Link>
           <Link to="/returns">Returns & Exchanges</Link>
           <Link to="/faq">Frequently Asked Questions</Link>
+          <Link to="/track-order">Track an Order</Link> {/* <-- ADDED THIS LINE */}
           <Link to="/account">My Account</Link>
         </div>
 
