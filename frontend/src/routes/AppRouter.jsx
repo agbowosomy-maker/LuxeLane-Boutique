@@ -38,6 +38,7 @@ import MyReviewsPage from "../pages/account/MyReviewsPage";
 import AdminLoginPage from "../pages/admin/AdminLoginPage";
 import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
 import AdminAccessDeniedPage from "../pages/admin/AdminAccessDeniedPage";
+import AdminAnalyticsPage from "../pages/admin/AdminAnalyticsPage"; // <-- NEW IMPORT
 
 // Protected Routes
 import ProtectedRoute from "../components/ProtectedRoute";
@@ -276,14 +277,19 @@ const router = createBrowserRouter([
 
   // 3. Protected Admin Routes
   {
-    element: <AdminProtectedRoute />, // Checks if user is staff/admin
+    element: <AdminProtectedRoute />,
     children: [
       {
-        element: <AdminLayout />, // Renders the sidebar/header for admin
+        element: <AdminLayout />,
         children: [
           {
             path: "/admin",
             element: <AdminDashboardPage />,
+          },
+          // NEW ROUTE ADDED HERE
+          {
+            path: "/admin/analytics",
+            element: <AdminAnalyticsPage />,
           },
         ],
       },

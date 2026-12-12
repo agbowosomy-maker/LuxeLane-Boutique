@@ -35,6 +35,13 @@ class Payment(models.Model):
         decimal_places=2,
     )
 
+    # NEW FIELD: Tracks cumulative refunded amount in Naira
+    refunded_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+    )
+
     currency = models.CharField(
         max_length=3,
         default="NGN",

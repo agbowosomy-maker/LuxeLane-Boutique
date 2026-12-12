@@ -44,4 +44,8 @@ urlpatterns = [
         "api/admin/",
         include("apps.admin_dashboard.urls")
     ),
+
+    path("api/admin/analytics/",
+        include("apps.analytics.urls"),
+    ),
 ]
