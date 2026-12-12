@@ -2,14 +2,8 @@ from django.utils.text import slugify
 from rest_framework import serializers
 
 from .models import (
-    Brand,
-    Category,
-    Product,
-    ProductImage,
-    ProductVariant,
-    BackInStockAlert,
+    Brand, Category, Product, ProductImage, ProductVariant, BackInStockAlert,
 )
-# We will import the service here
 from apps.reviews.services.ratings import get_product_rating_summary
 
 
@@ -34,12 +28,53 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
+    # Use ImageField for uploads, and keep image_url as a read-only fallback
+    image = serializers.ImageField(required=False)
+    image_url = serializers.URLField(required=False, allow_blank=True)
+
     class Meta:
         model = ProductImage
         fields = [
-            "id", "image_url", "alt_text", "is_primary",
-            "sort_order", "variant",
+            "id", "product", "image", "image_url", "alt_text",
+            "is_primary", "sort_order", "variant",
         ]
+        read_only_fields = ["id"]
+
+    def to_representation(self, instance):
+        """Ensure the API returns the full URL for uploaded images."""
+        representation = super().to_representation(instance)
+        # If the model has an image file, return its URL
+        if instance.image:
+            request = self.context.get("request")
+            if request:
+                representation["image"] = request.build_absolute_uri(instance.image.url)
+            else:
+                representation["image"] = instance.image.url
+        return representation
+
+    def validate(self, attrs):
+        # Ensure either image or image_url is provided on creation
+        if not self.instance and not attrs.get("image") and not attrs.get("image_url"):
+            raise serializers.ValidationError("Either 'image' (file) or 'image_url' must be provided.")
+        return attrs
+
+    def create(self, validated_data):
+        product = validated_data["product"]
+        is_primary = validated_data.get("is_primary", False)
+
+        # If this image is marked as primary, unmark all other images for this product
+        if is_primary:
+            ProductImage.objects.filter(product=product, is_primary=True).update(is_primary=False)
+
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        is_primary = validated_data.get("is_primary", instance.is_primary)
+
+        if is_primary:
+            ProductImage.objects.filter(product=instance.product, is_primary=True).exclude(pk=instance.pk).update(is_primary=False)
+
+        return super().update(instance, validated_data)
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):
@@ -62,8 +97,6 @@ class ProductListSerializer(serializers.ModelSerializer):
     brand = BrandSerializer(read_only=True)
     category = CategorySerializer(read_only=True)
     primary_image = serializers.SerializerMethodField()
-    
-    # Uses annotations from the view for performance
     average_rating = serializers.FloatField(read_only=True)
     total_reviews = serializers.IntegerField(read_only=True)
 
@@ -83,7 +116,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             image = images[0]
         if image is None:
             return None
-        return ProductImageSerializer(image).data
+        return ProductImageSerializer(image, context=self.context).data
 
 
 class ProductDetailSerializer(serializers.ModelSerializer):
@@ -91,8 +124,6 @@ class ProductDetailSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     images = ProductImageSerializer(many=True, read_only=True)
     variants = ProductVariantSerializer(many=True, read_only=True)
-    
-    # NEW: Review Summary and Reviews
     rating_summary = serializers.SerializerMethodField()
     reviews = serializers.SerializerMethodField()
 
@@ -121,21 +152,15 @@ class ProductDetailSerializer(serializers.ModelSerializer):
 
     def get_reviews(self, obj):
         from apps.reviews.models import ProductReview
-        
         approved_reviews = ProductReview.objects.filter(
             product=obj,
             status=ProductReview.ModerationStatus.APPROVED
         ).select_related("user").order_by("-created_at")
-
         return [
             {
-                "id": review.id,
-                "rating": review.rating,
-                "title": review.title,
-                "comment": review.comment,
-                "user_name": review.user.first_name or "Anonymous",
-                "is_verified_purchase": review.order is not None,
-                "created_at": review.created_at,
+                "id": review.id, "rating": review.rating, "title": review.title,
+                "comment": review.comment, "user_name": review.user.first_name or "Anonymous",
+                "is_verified_purchase": review.order is not None, "created_at": review.created_at,
             }
             for review in approved_reviews
         ]
@@ -153,7 +178,6 @@ class ProductDetailSerializer(serializers.ModelSerializer):
 
 
 class BackInStockAlertSerializer(serializers.ModelSerializer):
-    # ... (Keep your existing BackInStockAlertSerializer exactly as it was) ...
     class Meta:
         model = BackInStockAlert
         fields = ["id", "product", "variant", "email", "created_at"]

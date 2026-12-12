@@ -38,7 +38,9 @@ import MyReviewsPage from "../pages/account/MyReviewsPage";
 import AdminLoginPage from "../pages/admin/AdminLoginPage";
 import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
 import AdminAccessDeniedPage from "../pages/admin/AdminAccessDeniedPage";
-import AdminAnalyticsPage from "../pages/admin/AdminAnalyticsPage"; // <-- NEW IMPORT
+import AdminAnalyticsPage from "../pages/admin/AdminAnalyticsPage";
+import AdminProductsPage from "../pages/admin/AdminProductsPage";
+import AdminInventoryPage from "../pages/admin/AdminInventoryPage";
 
 // Protected Routes
 import ProtectedRoute from "../components/ProtectedRoute";
@@ -286,10 +288,17 @@ const router = createBrowserRouter([
             path: "/admin",
             element: <AdminDashboardPage />,
           },
-          // NEW ROUTE ADDED HERE
           {
             path: "/admin/analytics",
             element: <AdminAnalyticsPage />,
+          },
+          {
+            path: "/admin/products",
+            element: <AdminProductsPage />,
+          },
+          {
+            path: "/admin/inventory",
+            element: <AdminInventoryPage />,
           },
         ],
       },

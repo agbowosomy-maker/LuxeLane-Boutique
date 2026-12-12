@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -11,6 +10,7 @@ import {
   Settings,
   LogOut,
   X,
+  Boxes,
 } from "lucide-react";
 
 import "../../styles/admin-sidebar.css";
@@ -34,6 +34,11 @@ const navigationGroups = [
         label: "Products",
         path: "/admin/products",
         icon: Package,
+      },
+      {
+        label: "Inventory",
+        path: "/admin/inventory",
+        icon: Boxes,
       },
       {
         label: "Customers",

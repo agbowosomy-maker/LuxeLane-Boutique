@@ -48,4 +48,8 @@ urlpatterns = [
     path("api/admin/analytics/",
         include("apps.analytics.urls"),
     ),
+
+    path("api/admin/inventory/",
+        include("apps.catalog.admin_tools.urls"),
+    ),
 ]

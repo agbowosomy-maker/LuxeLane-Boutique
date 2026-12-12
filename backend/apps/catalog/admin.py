@@ -6,6 +6,7 @@ from .models import (
     Product,
     ProductImage,
     ProductVariant,
+    InventoryAdjustment,
 )
 
 
@@ -139,3 +140,49 @@ class ProductVariantAdmin(admin.ModelAdmin):
         "sku",
         "product__name",
     )
+
+
+# ---------------------------------------------------------
+# NEW: INVENTORY ADJUSTMENT ADMIN
+# ---------------------------------------------------------
+
+@admin.register(InventoryAdjustment)
+class InventoryAdjustmentAdmin(admin.ModelAdmin):
+    list_display = (
+        "variant",
+        "previous_quantity",
+        "new_quantity",
+        "changed_by",
+        "created_at",
+    )
+
+    list_filter = (
+        "created_at",
+    )
+
+    search_fields = (
+        "variant__product__name",
+        "changed_by__email",
+        "reason",
+    )
+
+    readonly_fields = (
+        "variant",
+        "changed_by",
+        "previous_quantity",
+        "new_quantity",
+        "reason",
+        "created_at",
+    )
+
+    def has_add_permission(self, request):
+        # Prevent manual creation; adjustments are logged by the system
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        # Prevent editing historical logs
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        # Prevent deleting historical logs
+        return False

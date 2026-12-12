@@ -433,3 +433,43 @@ class BackInStockAlert(models.Model):
 
     def __str__(self):
         return f"{self.email} - {self.product.name}"
+
+
+# ---------------------------------------------------------
+# NEW MODEL: INVENTORY ADJUSTMENT
+# ---------------------------------------------------------
+
+class InventoryAdjustment(models.Model):
+    variant = models.ForeignKey(
+        "catalog.ProductVariant",
+        on_delete=models.PROTECT,
+        related_name="inventory_adjustments",
+    )
+
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="inventory_adjustments",
+    )
+
+    previous_quantity = models.PositiveIntegerField()
+
+    new_quantity = models.PositiveIntegerField()
+
+    reason = models.CharField(
+        max_length=255,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return (
+            f"{self.variant_id}: "
+            f"{self.previous_quantity} → {self.new_quantity}"
+        )

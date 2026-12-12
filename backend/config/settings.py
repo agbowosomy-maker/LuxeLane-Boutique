@@ -59,6 +59,12 @@ INSTALLED_APPS = [
     "apps.analytics.apps.AnalyticsConfig"
 ]
 
+LOW_STOCK_THRESHOLD = config(
+    "LOW_STOCK_THRESHOLD",
+    default=5,
+    cast=int,
+)
+
 AUTH_USER_MODEL = "accounts.User"
 
 FREE_DELIVERY_THRESHOLD = 100000
