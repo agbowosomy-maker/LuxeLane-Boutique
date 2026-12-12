@@ -56,7 +56,9 @@ INSTALLED_APPS = [
     "apps.returns.apps.ReturnsConfig",
     "apps.reviews.apps.ReviewsConfig",
     "apps.admin_dashboard.apps.AdminDashboardConfig",
-    "apps.analytics.apps.AnalyticsConfig"
+    "apps.analytics.apps.AnalyticsConfig",
+    "apps.consultations.apps.ConsultationsConfig",
+    "apps.editorial.apps.EditorialConfig"
 ]
 
 LOW_STOCK_THRESHOLD = config(

@@ -23,7 +23,7 @@ import "../styles/header.css";
 
 
 function Header() {
-  const { cart, openDrawer } = useCart(); // <--- ADDED HOOK
+  const { cart, openDrawer } = useCart();
 
   const [categories, setCategories] = useState([]);
   const [menuRoute, setMenuRoute] = useState(null);
@@ -135,7 +135,6 @@ function Header() {
             <span className="site-header__counter">0</span>
           </Link>
 
-          {/* <--- REPLACED PLACEHOLDER BAG ICON WITH REAL BUTTON ---> */}
           <button
             type="button"
             className="site-header__icon"
@@ -199,6 +198,11 @@ function Header() {
               {item.label}
             </Link>
           ))}
+          
+          {/* NEW: CONSULTATIONS LINK */}
+          <Link to="/consultations" className="nav-highlight">
+            Consultations
+          </Link>
         </div>
       </nav>
 
@@ -230,6 +234,11 @@ function Header() {
           <Link to="/shop?category=bags">Bags</Link>
           <Link to="/shop?category=beauty">Beauty</Link>
           <Link to="/shop?category=accessories">Accessories</Link>
+          
+          {/* NEW: MOBILE CONSULTATIONS LINK */}
+          <Link to="/consultations" className="nav-highlight">
+            Book a Consultation
+          </Link>
 
           {categories.length > 0 && (
             <div className="mobile-navigation__categories">
@@ -268,7 +277,6 @@ function Header() {
         />
       )}
       
-      {/* <--- ADDED DRAWER HERE ---> */}
       <CartDrawer />
     </header>
   );

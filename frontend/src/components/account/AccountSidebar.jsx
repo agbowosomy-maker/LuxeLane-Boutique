@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import {
   UserRound,
@@ -7,6 +6,7 @@ import {
   ShoppingBag,
   SlidersHorizontal,
   Star,
+  Calendar,
 } from "lucide-react";
 
 import "../../styles/account-sidebar.css";
@@ -47,6 +47,11 @@ const accountLinks = [
     label: "My Reviews",
     path: "/account/reviews",
     icon: Star,
+  },
+  {
+    label: "My Consultations",
+    path: "/account/consultations",
+    icon: Calendar,
   },
 ];
 

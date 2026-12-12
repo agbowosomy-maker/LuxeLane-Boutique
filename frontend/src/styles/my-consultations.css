@@ -1,0 +1,93 @@
+.my-consultations-page {
+  width: min(1100px, 90%);
+  margin: 75px auto;
+  color: #181512;
+}
+
+.my-consultations-page > header {
+  margin-bottom: 40px;
+}
+
+.my-consultations-page > header > span {
+  color: #B8864B;
+  letter-spacing: 0.16em;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.my-consultations-page h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+  font-weight: 500;
+  margin: 12px 0;
+}
+
+.my-consultations-page > header p {
+  color: #6E655F;
+}
+
+.my-consultations-list {
+  display: grid;
+  gap: 18px;
+}
+
+.my-consultation-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 28px;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+}
+
+.my-consultation-card h2 {
+  font-family: "Playfair Display", serif;
+  font-weight: 500;
+  margin: 12px 0;
+}
+
+.my-consultation-card p,
+.my-consultation-card small {
+  color: #6E655F;
+}
+
+.consultation-status {
+  display: inline-block;
+  padding: 6px 10px;
+  background: #F1ECE6;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+.my-consultation-card button {
+  border: 1px solid #A8383B;
+  color: #A8383B;
+  background: transparent;
+  padding: 11px 17px;
+  cursor: pointer;
+}
+
+.my-consultations-empty {
+  padding: 55px 25px;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+}
+
+.my-consultations-empty h2 {
+  font-family: "Playfair Display", serif;
+  font-weight: 500;
+}
+
+.my-consultations-empty p {
+  color: #6E655F;
+  margin-top: 10px;
+}
+
+@media (max-width: 650px) {
+  .my-consultation-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,12 @@
+Hi {{ first_name }},
+
+Your LuxeLane consultation has been successfully cancelled.
+
+Cancelled Booking Details:
+Service: {{ slot_title }}
+Date & Time: {{ slot_time }}
+Reference: {{ reference }}
+
+We hope to see you again soon.
+
+© LuxeLane Boutique. All rights reserved.

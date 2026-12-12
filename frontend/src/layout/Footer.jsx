@@ -13,7 +13,6 @@ function Footer() {
 
     if (!email) return;
 
-    // Newsletter API integration will be added in a later phase.
     alert("Newsletter subscription will be available soon.");
     event.currentTarget.reset();
   }
@@ -36,17 +35,7 @@ function Footer() {
 
           <div className="site-footer__socials">
             <a href="https://instagram.com" aria-label="Instagram">
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -54,33 +43,13 @@ function Footer() {
             </a>
 
             <a href="https://facebook.com" aria-label="Facebook">
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
               </svg>
             </a>
 
             <a href="https://x.com" aria-label="X">
-              <svg
-                width="19"
-                height="19"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
                 <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
               </svg>
@@ -96,16 +65,25 @@ function Footer() {
           <Link to="/shop?category=shoes">Shoes</Link>
           <Link to="/shop?category=beauty">Beauty</Link>
           <Link to="/shop?category=accessories">Accessories</Link>
+          <Link to="/style-edit">The Style Edit</Link>
         </div>
 
         <div className="site-footer__column">
           <h3>CUSTOMER CARE</h3>
           <Link to="/contact">Contact Us</Link>
-          <Link to="/shipping">Shipping Information</Link>
-          <Link to="/returns">Returns & Exchanges</Link>
-          <Link to="/faq">Frequently Asked Questions</Link>
-          <Link to="/track-order">Track an Order</Link> {/* <-- ADDED THIS LINE */}
+          <Link to="/faqs">FAQs</Link>
+          <Link to="/track-order">Track an Order</Link>
+          <Link to="/consultations">Book a Consultation</Link>
           <Link to="/account">My Account</Link>
+        </div>
+
+        <div className="site-footer__column">
+          <h3>POLICIES</h3>
+          <Link to="/policies/shipping">Shipping Policy</Link>
+          <Link to="/policies/returns">Returns & Hygiene</Link>
+          <Link to="/policies/authenticity">Authenticity</Link>
+          <Link to="/policies/privacy">Privacy Policy</Link>
+          <Link to="/policies/terms">Terms & Conditions</Link>
         </div>
 
         <div className="site-footer__newsletter">

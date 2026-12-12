@@ -1,0 +1,12 @@
+Hi {{ first_name }},
+
+Your LuxeLane consultation has been successfully booked.
+
+Booking Details:
+Service: {{ slot_title }}
+Date & Time: {{ slot_time }}
+Reference: {{ reference }}
+
+If you need to cancel or reschedule, please do so at least 24 hours in advance through your account dashboard.
+
+© LuxeLane Boutique. All rights reserved.

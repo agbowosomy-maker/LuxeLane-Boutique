@@ -24,7 +24,6 @@ import OrderReceiptPage from "../pages/OrderReceiptPage";
 import ReturnRequestPage from "../pages/ReturnRequestPage";
 import MyReturnsPage from "../pages/MyReturnsPage";
 import ReturnDetailPage from "../pages/ReturnDetailPage";
-import RecoverCartPage from "../pages/RecoverCartPage";
 
 // Account Pages
 import AccountDashboardPage from "../pages/account/AccountDashboardPage";
@@ -33,6 +32,14 @@ import AddressBookPage from "../pages/account/AddressBookPage";
 import StylePreferencesPage from "../pages/account/StylePreferencesPage";
 import WishlistPage from "../pages/account/WishlistPage";
 import MyReviewsPage from "../pages/account/MyReviewsPage";
+import ConsultationBookingPage from "../pages/ConsultationBookingPage";
+import MyConsultationsPage from "../pages/MyConsultationsPage";
+
+// New Public Pages
+import StyleEditPage from "../pages/StyleEditPage";
+import StyleArticlePage from "../pages/StyleArticlePage";
+import FAQPage from "../pages/FaqPage";
+import PolicyPage from "../pages/PolicyPage";
 
 // Admin Pages
 import AdminLoginPage from "../pages/admin/AdminLoginPage";
@@ -44,6 +51,8 @@ import AdminInventoryPage from "../pages/admin/AdminInventoryPage";
 import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
 import AdminOrderDetailPage from "../pages/admin/AdminOrderDetailPage";
 import AdminReturnsPage from "../pages/admin/AdminReturnsPage";
+import AdminConsultationsPage from "../pages/admin/AdminConsultationsPage";
+import AdminEditorialPage from "../pages/admin/AdminEditorialPage";
 
 // Protected Routes
 import ProtectedRoute from "../components/ProtectedRoute";
@@ -89,7 +98,7 @@ const router = createBrowserRouter([
           />
         ),
       },
-      
+
       // Protected Account Routes
       {
         path: "account",
@@ -187,6 +196,14 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: "account/consultations",
+        element: (
+          <ProtectedRoute>
+            <MyConsultationsPage />
+          </ProtectedRoute>
+        ),
+      },
 
       // Public / Other Routes
       {
@@ -207,8 +224,38 @@ const router = createBrowserRouter([
       },
       {
         path: "recover-cart/:token",
-        element: <RecoverCartPage />,
+        element: (
+          <RoutePlaceholder
+            title="Recover Bag"
+            description="Restoring your saved shopping bag."
+          />
+        ),
       },
+      {
+        path: "consultations",
+        element: <ConsultationBookingPage />,
+      },
+
+      // Style Edit & FAQ Routes
+      {
+        path: "style-edit",
+        element: <StyleEditPage />,
+      },
+      {
+        path: "style-edit/:slug",
+        element: <StyleArticlePage />,
+      },
+      {
+        path: "faqs",
+        element: <FAQPage />,
+      },
+
+      // Policy Route
+      {
+        path: "policies/:policy",
+        element: <PolicyPage />,
+      },
+
       {
         path: "contact",
         element: <RoutePlaceholder title="Contact Us" description="Get in touch with LuxeLane." />,
@@ -267,13 +314,13 @@ const router = createBrowserRouter([
   // ---------------------------------------------------------
   // ADMIN ROUTES
   // ---------------------------------------------------------
-  
+
   // 1. Admin Login (Public)
   {
     path: "/admin/login",
     element: <AdminLoginPage />,
   },
-  
+
   // 2. Admin Access Denied (Public)
   {
     path: "/admin/access-denied",
@@ -303,7 +350,6 @@ const router = createBrowserRouter([
             path: "/admin/inventory",
             element: <AdminInventoryPage />,
           },
-          // NEW ROUTES
           {
             path: "/admin/orders",
             element: <AdminOrdersPage />,
@@ -315,6 +361,15 @@ const router = createBrowserRouter([
           {
             path: "/admin/returns",
             element: <AdminReturnsPage />,
+          },
+          // NEW ROUTES
+          {
+            path: "/admin/consultations",
+            element: <AdminConsultationsPage />,
+          },
+          {
+            path: "/admin/editorial",
+            element: <AdminEditorialPage />,
           },
         ],
       },

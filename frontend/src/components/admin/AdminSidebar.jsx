@@ -11,6 +11,8 @@ import {
   X,
   Boxes,
   PackageCheck,
+  Calendar,
+  FileText,
 } from "lucide-react";
 
 import "../../styles/admin-sidebar.css";
@@ -59,6 +61,16 @@ const navigationGroups = [
         label: "Returns",
         path: "/admin/returns",
         icon: PackageCheck,
+      },
+      {
+        label: "Consultations",
+        path: "/admin/consultations",
+        icon: Calendar,
+      },
+      {
+        label: "Editorial",
+        path: "/admin/editorial",
+        icon: FileText,
       },
       {
         label: "Analytics",

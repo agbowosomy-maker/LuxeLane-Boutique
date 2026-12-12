@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Consultation Booked</title>
+</head>
+<body style="margin:0;padding:30px;background:#FAF8F5;font-family:Arial,sans-serif;color:#181512;">
+  <div style="max-width:600px;margin:auto;background:#FFFFFF;padding:35px;">
+    <div style="text-align:center;margin-bottom:30px;">
+      <h1 style="font-family:Georgia,serif;font-size:34px;margin:0;">LuxeLane</h1>
+      <p style="font-size:10px;letter-spacing:4px;color:#6E655F;">BOUTIQUE</p>
+    </div>
+
+    <h2 style="font-family:Georgia,serif;font-size:27px;text-align:center;">
+      Your appointment is confirmed.
+    </h2>
+
+    <p style="font-size:16px;line-height:1.6;color:#3A3532;">
+      Hi {{ first_name }},
+    </p>
+    <p style="font-size:16px;line-height:1.6;color:#3A3532;">
+      Thank you for booking a consultation with LuxeLane. We look forward to seeing you.
+    </p>
+
+    <div style="background:#FAF8F5;padding:20px;margin:30px 0;border-left:4px solid #181512;">
+      <p style="margin:0 0 10px;font-weight:bold;font-size:15px;">Booking Details</p>
+      <p style="margin:0;font-size:14px;"><strong>Service:</strong> {{ slot_title }}</p>
+      <p style="margin:0;font-size:14px;"><strong>Date & Time:</strong> {{ slot_time }}</p>
+      <p style="margin:0;font-size:14px;"><strong>Reference:</strong> {{ reference }}</p>
+    </div>
+
+    <p style="font-size:14px;color:#6E655F;">
+      If you need to cancel or reschedule, please do so at least 24 hours in advance through your account dashboard.
+    </p>
+
+    <p style="font-size:12px;color:#9B938E;text-align:center;margin-top:40px;">
+      © LuxeLane Boutique. All rights reserved.
+    </p>
+  </div>
+</body>
+</html>

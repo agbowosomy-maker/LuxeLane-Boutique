@@ -1,0 +1,123 @@
+.admin-editorial {
+  padding: 25px;
+  color: #181512;
+}
+
+.admin-editorial > header {
+  margin-bottom: 35px;
+}
+
+.admin-editorial > header > span {
+  color: #B8864B;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.admin-editorial > header h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 2.5rem;
+  font-weight: 500;
+  margin: 10px 0;
+}
+
+.admin-editorial > header p {
+  color: #6E655F;
+}
+
+.admin-editorial-panel {
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+.admin-editorial-panel h2 {
+  font-family: "Playfair Display", serif;
+  font-weight: 500;
+  margin-bottom: 22px;
+}
+
+.admin-editorial-panel form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.admin-editorial-panel form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.admin-editorial-panel input:not([type="checkbox"]),
+.admin-editorial-panel select,
+.admin-editorial-panel textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #E5DFD7;
+  background: #FAF8F5;
+  color: #181512;
+  font: inherit;
+}
+
+.admin-editorial-panel form label:nth-of-type(3),
+.admin-editorial-panel form label:nth-of-type(4) {
+  grid-column: 1 / -1;
+}
+
+.admin-editorial-checkbox {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-editorial-panel form button {
+  background: #181512;
+  color: #FFFFFF;
+  border: 0;
+  padding: 13px 20px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.admin-editorial-list article {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 0;
+  border-bottom: 1px solid #E5DFD7;
+}
+
+.admin-editorial-list h3 {
+  font-family: "Playfair Display", serif;
+  font-weight: 500;
+}
+
+.admin-editorial-list p,
+.admin-editorial-list span {
+  color: #6E655F;
+  font-size: 0.85rem;
+}
+
+.admin-editorial-error {
+  color: #A8383B;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 650px) {
+  .admin-editorial {
+    padding: 12px;
+  }
+
+  .admin-editorial-panel form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-editorial-panel form label:nth-of-type(3),
+  .admin-editorial-panel form label:nth-of-type(4) {
+    grid-column: auto;
+  }
+}

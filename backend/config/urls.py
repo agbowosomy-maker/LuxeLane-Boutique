@@ -52,4 +52,19 @@ urlpatterns = [
     path("api/admin/inventory/",
         include("apps.catalog.admin_tools.urls"),
     ),
+
+    path(
+    "api/consultations/",
+    include("apps.consultations.urls"),
+),
+
+path(
+    "api/editorial/",
+    include("apps.editorial.urls"),
+),
+
+path(
+    "api/admin/consultations/",
+    include("apps.consultations.admin_urls"),
+),
 ]
