@@ -7,10 +7,15 @@ from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from apps.loyalty.models import LoyaltyAccount
+from apps.accounts.models import CustomerProfile, CustomerAddress, WishlistItem
 from apps.core.services.email_service import queue_email, send_queued_email
 
 User = get_user_model()
 
+
+# ---------------------------------------------------------
+# EXISTING AUTH SERIALIZERS
+# ---------------------------------------------------------
 
 class UserSerializer(serializers.ModelSerializer):
 
@@ -73,6 +78,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         )
 
         LoyaltyAccount.objects.get_or_create(user=user)
+        CustomerProfile.objects.get_or_create(user=user)
 
         first_name = user.first_name or "there"
         email_record = queue_email(
@@ -86,7 +92,6 @@ class RegisterSerializer(serializers.ModelSerializer):
             idempotency_key=f"welcome:{user.pk}",
         )
 
-        # Trigger the actual send
         send_queued_email(email_record.pk)
 
         return user
@@ -105,3 +110,88 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         data = super().validate(attrs)
         data["user"] = UserSerializer(self.user).data
         return data
+
+
+# ---------------------------------------------------------
+# PROFILE & ADDRESS SERIALIZERS
+# ---------------------------------------------------------
+
+class CustomerProfileSerializer(serializers.ModelSerializer):
+    first_name = serializers.CharField(
+        source="user.first_name",
+        required=False
+    )
+    last_name = serializers.CharField(
+        source="user.last_name",
+        required=False
+    )
+    email = serializers.EmailField(
+        source="user.email",
+        read_only=True
+    )
+
+    class Meta:
+        model = CustomerProfile
+        fields = [
+            "first_name",
+            "last_name",
+            "email",
+            "preferred_categories",
+            "preferred_sizes",
+            "preferred_colours",
+            "beauty_preferences",
+            "updated_at",
+        ]
+        read_only_fields = ["email", "updated_at"]
+
+    def update(self, instance, validated_data):
+        user_data = validated_data.pop("user", {})
+        
+        if user_data:
+            user = instance.user
+            if "first_name" in user_data:
+                user.first_name = user_data["first_name"]
+            if "last_name" in user_data:
+                user.last_name = user_data["last_name"]
+            user.save()
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        
+        instance.save()
+        return instance
+
+
+class CustomerAddressSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CustomerAddress
+        fields = [
+            "id",
+            "address_type",
+            "state",
+            "city",
+            "street_address",
+            "landmark",
+            "is_default",
+        ]
+        read_only_fields = ["id"]
+
+
+# ---------------------------------------------------------
+# WISHLIST SERIALIZER
+# ---------------------------------------------------------
+
+class WishlistItemSerializer(serializers.ModelSerializer):
+    product = serializers.SerializerMethodField()
+
+    class Meta:
+        model = WishlistItem
+        fields = ["id", "product", "created_at"]
+        read_only_fields = fields
+
+    def get_product(self, obj):
+        from apps.catalog.serializers import ProductListSerializer
+        return ProductListSerializer(
+            obj.product,
+            context=self.context
+        ).data

@@ -1,0 +1,92 @@
+
+.account-sidebar {
+  align-self: start;
+  padding: 28px 20px;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+}
+
+.account-sidebar__heading {
+  padding: 0 8px 26px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #E5DFD7;
+}
+
+.account-sidebar__heading span {
+  display: block;
+  margin-bottom: 9px;
+  color: #B8864B;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.account-sidebar__heading h2 {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.account-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.account-sidebar__link {
+  min-height: 46px;
+  padding: 12px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #6E655F;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.account-sidebar__link svg {
+  flex-shrink: 0;
+}
+
+.account-sidebar__link:hover {
+  background: #F1ECE6;
+  color: #181512;
+}
+
+.account-sidebar__link.is-active {
+  background: #F1ECE6;
+  color: #181512;
+  font-weight: 700;
+  border-left: 3px solid #B8864B;
+}
+
+@media (max-width: 650px) {
+  .account-sidebar {
+    padding: 20px 16px;
+  }
+
+  .account-sidebar__heading {
+    padding-bottom: 16px;
+  }
+
+  .account-sidebar__nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .account-sidebar__link {
+    min-height: 44px;
+    padding: 9px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .account-sidebar__nav {
+    grid-template-columns: 1fr;
+  }
+}

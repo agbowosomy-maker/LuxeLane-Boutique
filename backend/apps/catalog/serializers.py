@@ -1,5 +1,4 @@
 from django.utils.text import slugify
-
 from rest_framework import serializers
 
 from .models import (
@@ -10,89 +9,49 @@ from .models import (
     ProductVariant,
     BackInStockAlert,
 )
+# We will import the service here
+from apps.reviews.services.ratings import get_product_rating_summary
 
 
 class BrandSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Brand
-
         fields = [
-            "id",
-            "name",
-            "slug",
-            "description",
-            "logo_url",
-            "website",
-            "origin",
-            "is_featured",
-            "is_active",
+            "id", "name", "slug", "description", "logo_url",
+            "website", "origin", "is_featured", "is_active",
         ]
 
 
 class CategorySerializer(serializers.ModelSerializer):
-
-    parent_name = serializers.CharField(
-        source="parent.name",
-        read_only=True
-    )
+    parent_name = serializers.CharField(source="parent.name", read_only=True)
 
     class Meta:
         model = Category
-
         fields = [
-            "id",
-            "name",
-            "slug",
-            "description",
-            "parent",
-            "parent_name",
-            "is_active",
+            "id", "name", "slug", "description", "parent",
+            "parent_name", "is_active",
         ]
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = ProductImage
-
         fields = [
-            "id",
-            "image_url",
-            "alt_text",
-            "is_primary",
-            "sort_order",
-            "variant",
+            "id", "image_url", "alt_text", "is_primary",
+            "sort_order", "variant",
         ]
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):
-
-    stock = serializers.IntegerField(
-        source="stock_quantity",
-        read_only=True
-    )
-
+    stock = serializers.IntegerField(source="stock_quantity", read_only=True)
     available = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductVariant
-
         fields = [
-            "id",
-            "sku",
-            "variant_type",
-            "size",
-            "colour",
-            "shade",
-            "color_or_shade_name",
-            "hex_code",
-            "undertone",
-            "stock",
-            "stock_quantity",
-            "price_override",
-            "available",
-            "is_active",
+            "id", "sku", "variant_type", "size", "colour", "shade",
+            "color_or_shade_name", "hex_code", "undertone", "stock",
+            "stock_quantity", "price_override", "available", "is_active",
         ]
 
     def get_available(self, obj):
@@ -100,177 +59,113 @@ class ProductVariantSerializer(serializers.ModelSerializer):
 
 
 class ProductListSerializer(serializers.ModelSerializer):
-
     brand = BrandSerializer(read_only=True)
     category = CategorySerializer(read_only=True)
-
     primary_image = serializers.SerializerMethodField()
+    
+    # Uses annotations from the view for performance
+    average_rating = serializers.FloatField(read_only=True)
+    total_reviews = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Product
-
         fields = [
-            "id",
-            "name",
-            "slug",
-            "brand",
-            "category",
-            "product_type",
-            "price",
-            "compare_at_price",
-            "is_new_arrival",
-            "is_trending",
-            "is_featured",
-            "primary_image",
-            "created_at",
+            "id", "name", "slug", "brand", "category", "product_type",
+            "price", "compare_at_price", "is_new_arrival", "is_trending",
+            "is_featured", "primary_image", "created_at",
+            "average_rating", "total_reviews",
         ]
 
     def get_primary_image(self, obj):
         images = list(obj.images.all())
-        
-        image = next(
-            (
-                item for item in images
-                if item.is_primary
-            ),
-            None
-        )
-        
+        image = next((item for item in images if item.is_primary), None)
         if image is None and images:
             image = images[0]
-            
         if image is None:
             return None
-            
         return ProductImageSerializer(image).data
 
 
 class ProductDetailSerializer(serializers.ModelSerializer):
-
     brand = BrandSerializer(read_only=True)
     category = CategorySerializer(read_only=True)
-
-    images = ProductImageSerializer(
-        many=True,
-        read_only=True
-    )
-
-    variants = ProductVariantSerializer(
-        many=True,
-        read_only=True
-    )
+    images = ProductImageSerializer(many=True, read_only=True)
+    variants = ProductVariantSerializer(many=True, read_only=True)
+    
+    # NEW: Review Summary and Reviews
+    rating_summary = serializers.SerializerMethodField()
+    reviews = serializers.SerializerMethodField()
 
     brand_id = serializers.PrimaryKeyRelatedField(
-        queryset=Brand.objects.all(),
-        source="brand",
-        write_only=True,
-        required=False
+        queryset=Brand.objects.all(), source="brand", write_only=True, required=False
     )
-
     category_id = serializers.PrimaryKeyRelatedField(
-        queryset=Category.objects.all(),
-        source="category",
-        write_only=True,
-        required=False
+        queryset=Category.objects.all(), source="category", write_only=True, required=False
     )
 
     class Meta:
         model = Product
-
         fields = [
-            "id",
-            "name",
-            "slug",
-            "brand",
-            "brand_id",
-            "category",
-            "category_id",
-            "description",
-            "model_fit_note",
-            "care_or_ingredients",
-            "occasion_tag",
-            "product_type",
-            "sku",
-            "price",
-            "compare_at_price",
-            "external_source",
-            "external_id",
-            "is_active",
-            "is_new_arrival",
-            "is_trending",
-            "is_featured",
-            "images",
-            "variants",
-            "created_at",
-            "updated_at",
+            "id", "name", "slug", "brand", "brand_id", "category", "category_id",
+            "description", "model_fit_note", "care_or_ingredients", "occasion_tag",
+            "product_type", "sku", "price", "compare_at_price", "external_source",
+            "external_id", "is_active", "is_new_arrival", "is_trending", "is_featured",
+            "images", "variants", "created_at", "updated_at",
+            "rating_summary", "reviews",
         ]
+        read_only_fields = ["id", "external_source", "external_id", "created_at", "updated_at"]
+        extra_kwargs = {"slug": {"required": False}}
 
-        read_only_fields = [
-            "id",
-            "external_source",
-            "external_id",
-            "created_at",
-            "updated_at",
-        ]
+    def get_rating_summary(self, obj):
+        return get_product_rating_summary(obj)
 
-        extra_kwargs = {
-            "slug": {
-                "required": False
+    def get_reviews(self, obj):
+        from apps.reviews.models import ProductReview
+        
+        approved_reviews = ProductReview.objects.filter(
+            product=obj,
+            status=ProductReview.ModerationStatus.APPROVED
+        ).select_related("user").order_by("-created_at")
+
+        return [
+            {
+                "id": review.id,
+                "rating": review.rating,
+                "title": review.title,
+                "comment": review.comment,
+                "user_name": review.user.first_name or "Anonymous",
+                "is_verified_purchase": review.order is not None,
+                "created_at": review.created_at,
             }
-        }
+            for review in approved_reviews
+        ]
 
     def create(self, validated_data):
-
         if not validated_data.get("slug"):
             base_slug = slugify(validated_data["name"])
             slug = base_slug
             counter = 1
-
             while Product.objects.filter(slug=slug).exists():
                 slug = f"{base_slug}-{counter}"
                 counter += 1
-
             validated_data["slug"] = slug
-
         return super().create(validated_data)
 
 
 class BackInStockAlertSerializer(serializers.ModelSerializer):
-
+    # ... (Keep your existing BackInStockAlertSerializer exactly as it was) ...
     class Meta:
         model = BackInStockAlert
-
-        fields = [
-            "id",
-            "product",
-            "variant",
-            "email",
-            "created_at",
-        ]
-
-        read_only_fields = [
-            "id",
-            "created_at",
-        ]
+        fields = ["id", "product", "variant", "email", "created_at"]
+        read_only_fields = ["id", "created_at"]
 
     def validate(self, attrs):
-
         product = attrs["product"]
         variant = attrs.get("variant")
-
         if not product.is_active:
-            raise serializers.ValidationError(
-                "This product is currently unavailable."
-            )
-
+            raise serializers.ValidationError("This product is currently unavailable.")
         if variant and variant.product_id != product.id:
-            raise serializers.ValidationError(
-                "The selected variant does not belong to this product."
-            )
-
+            raise serializers.ValidationError("The selected variant does not belong to this product.")
         if variant and variant.stock_quantity > 0:
-            raise serializers.ValidationError(
-                "This variant is already in stock."
-            )
-
+            raise serializers.ValidationError("This variant is already in stock.")
         return attrs

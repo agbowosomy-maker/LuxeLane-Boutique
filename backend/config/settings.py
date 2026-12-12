@@ -53,7 +53,8 @@ INSTALLED_APPS = [
     "apps.loyalty.apps.LoyaltyConfig",
     "apps.orders.apps.OrdersConfig",
     "apps.payments.apps.PaymentsConfig",
-    "apps.returns.apps.ReturnsConfig"
+    "apps.returns.apps.ReturnsConfig",
+    "apps.reviews.apps.ReviewsConfig"
 ]
 
 AUTH_USER_MODEL = "accounts.User"

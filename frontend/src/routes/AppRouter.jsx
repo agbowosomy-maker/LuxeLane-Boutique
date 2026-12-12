@@ -21,7 +21,15 @@ import ProtectedRoute from "../components/ProtectedRoute";
 import ReturnRequestPage from "../pages/ReturnRequestPage";
 import MyReturnsPage from "../pages/MyReturnsPage";
 import ReturnDetailPage from "../pages/ReturnDetailPage";
-import RecoverCartPage from "../pages/RecoverCartPage"; // <-- Added import
+import RecoverCartPage from "../pages/RecoverCartPage";
+
+// NEW ACCOUNT IMPORTS
+import AccountDashboardPage from "../pages/account/AccountDashboardPage";
+import ProfilePage from "../pages/account/ProfilePage";
+import AddressBookPage from "../pages/account/AddressBookPage";
+import StylePreferencesPage from "../pages/account/StylePreferencesPage";
+import WishlistPage from "../pages/account/WishlistPage";
+import MyReviewsPage from "../pages/account/MyReviewsPage";
 
 const router = createBrowserRouter([
   {
@@ -60,22 +68,73 @@ const router = createBrowserRouter([
           />
         ),
       },
+      
+      // ---------------------------------------------------------
+      // PROTECTED ACCOUNT ROUTES
+      // ---------------------------------------------------------
       {
         path: "account",
         element: (
-          <RoutePlaceholder
-            title="My Account"
-            description="Manage your LuxeLane account."
-          />
+          <ProtectedRoute>
+            <AccountDashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "account/profile",
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "account/addresses",
+        element: (
+          <ProtectedRoute>
+            <AddressBookPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "account/preferences",
+        element: (
+          <ProtectedRoute>
+            <StylePreferencesPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "account/wishlist",
+        element: (
+          <ProtectedRoute>
+            <WishlistPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "account/reviews",
+        element: (
+          <ProtectedRoute>
+            <MyReviewsPage />
+          </ProtectedRoute>
         ),
       },
       {
         path: "account/orders",
-        element: <AccountOrdersPage />,
+        element: (
+          <ProtectedRoute>
+            <AccountOrdersPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "account/orders/:reference",
-        element: <OrderDetailPage />,
+        element: (
+          <ProtectedRoute>
+            <OrderDetailPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "account/orders/:reference/receipt",
@@ -109,30 +168,31 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+
+      // ---------------------------------------------------------
+      // PUBLIC & OTHER ROUTES
+      // ---------------------------------------------------------
       {
         path: "track-order",
         element: <GuestOrderLookupPage />,
       },
+      // Kept this route for backward compatibility, but it now points to the new Protected Wishlist Page
       {
         path: "wishlist",
         element: (
-          <RoutePlaceholder
-            title="My Wishlist"
-            description="Your saved products will appear here."
-          />
+          <ProtectedRoute>
+            <WishlistPage />
+          </ProtectedRoute>
         ),
       },
       {
         path: "bag",
         element: <BagPage />,
       },
-      
-      // NEW ROUTE
       {
         path: "recover-cart/:token",
         element: <RecoverCartPage />,
       },
-      
       {
         path: "contact",
         element: (

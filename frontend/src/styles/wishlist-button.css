@@ -1,0 +1,37 @@
+
+.wishlist-button {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+  border-radius: 50%;
+  color: #181512;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease,
+    background 0.2s ease, transform 0.2s ease;
+}
+
+.wishlist-button:hover {
+  border-color: #B8864B;
+  color: #B8864B;
+  transform: scale(1.05);
+}
+
+.wishlist-button.is-saved {
+  color: #A8383B;
+  border-color: #E5C7C5;
+  background: #FFFFFF;
+}
+
+.wishlist-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+  transform: none;
+}
+
+.wishlist-button:focus-visible {
+  outline: 2px solid #B8864B;
+  outline-offset: 3px;
+}

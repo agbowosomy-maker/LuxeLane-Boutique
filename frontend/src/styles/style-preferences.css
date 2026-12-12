@@ -1,0 +1,140 @@
+
+.style-preferences {
+  width: 100%;
+  max-width: 850px;
+}
+
+.style-preferences__header {
+  margin-bottom: 34px;
+}
+
+.style-preferences__header h1 {
+  margin: 0 0 10px;
+  font-family: "Playfair Display", serif;
+  font-size: 36px;
+  font-weight: 500;
+}
+
+.style-preferences__header p {
+  color: #6E655F;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.preference-section {
+  margin-bottom: 24px;
+  padding: 26px;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+}
+
+.preference-section h2 {
+  margin: 0 0 8px;
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.preference-section > p {
+  margin: 0 0 22px;
+  color: #6E655F;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.preference-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.preference-option {
+  position: relative;
+}
+
+.preference-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.preference-option label {
+  min-height: 40px;
+  padding: 10px 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FAF8F5;
+  border: 1px solid #E5DFD7;
+  color: #6E655F;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.preference-option input:checked + label {
+  background: #181512;
+  border-color: #181512;
+  color: #FFFFFF;
+}
+
+.preference-option input:focus-visible + label {
+  outline: 2px solid #B8864B;
+  outline-offset: 3px;
+}
+
+.preference-colour {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.preference-colour__swatch {
+  width: 17px;
+  height: 17px;
+  border: 1px solid #E5DFD7;
+  border-radius: 50%;
+}
+
+.style-preferences__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+}
+
+.style-preferences__save {
+  min-height: 47px;
+  padding: 0 28px;
+  background: #181512;
+  border: 1px solid #181512;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.style-preferences__save:hover {
+  background: #B8864B;
+  border-color: #B8864B;
+}
+
+.style-preferences__save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .preference-section {
+    padding: 20px 17px;
+  }
+
+  .style-preferences__header h1 {
+    font-size: 30px;
+  }
+
+  .style-preferences__actions,
+  .style-preferences__save {
+    width: 100%;
+  }
+}
