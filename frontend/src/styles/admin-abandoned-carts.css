@@ -1,0 +1,97 @@
+
+.admin-abandoned-carts {
+  padding: 40px;
+  color: #181512;
+}
+
+.admin-abandoned-carts header {
+  margin-bottom: 30px;
+}
+
+.admin-abandoned-carts header span {
+  color: #B8864B;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.admin-abandoned-carts h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 36px;
+}
+
+.admin-abandoned-carts header p {
+  color: #6E655F;
+}
+
+.abandoned-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 35px;
+}
+
+.abandoned-stat-grid article {
+  padding: 22px;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+}
+
+.abandoned-stat-grid span,
+.abandoned-stat-grid strong {
+  display: block;
+}
+
+.abandoned-stat-grid span {
+  color: #6E655F;
+  font-size: 12px;
+}
+
+.abandoned-stat-grid strong {
+  margin-top: 12px;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.abandoned-table-section {
+  padding: 24px;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+}
+
+.abandoned-table-section h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+}
+
+.abandoned-table-wrap {
+  overflow-x: auto;
+}
+
+.abandoned-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.abandoned-table-wrap th,
+.abandoned-table-wrap td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #E5DFD7;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.abandoned-table-wrap th {
+  color: #6E655F;
+  font-weight: 500;
+}
+
+@media (max-width: 850px) {
+  .admin-abandoned-carts {
+    padding: 20px;
+  }
+
+  .abandoned-stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

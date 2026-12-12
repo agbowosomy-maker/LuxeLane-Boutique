@@ -41,6 +41,12 @@ class Order(models.Model):
         related_name="orders",
     )
 
+    source_cart_id = models.IntegerField(
+        null=True,
+        blank=True,
+        db_index=True,
+    )
+
     email = models.EmailField()
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
@@ -97,7 +103,7 @@ class Order(models.Model):
     )
 
     customer_note = models.TextField(blank=True)
-    
+
     # Courier and delivery tracking
     courier_name = models.CharField(max_length=120, blank=True)
     tracking_number = models.CharField(max_length=150, blank=True)

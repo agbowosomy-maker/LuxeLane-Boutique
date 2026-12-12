@@ -21,6 +21,7 @@ import ProtectedRoute from "../components/ProtectedRoute";
 import ReturnRequestPage from "../pages/ReturnRequestPage";
 import MyReturnsPage from "../pages/MyReturnsPage";
 import ReturnDetailPage from "../pages/ReturnDetailPage";
+import RecoverCartPage from "../pages/RecoverCartPage"; // <-- Added import
 
 const router = createBrowserRouter([
   {
@@ -125,6 +126,13 @@ const router = createBrowserRouter([
         path: "bag",
         element: <BagPage />,
       },
+      
+      // NEW ROUTE
+      {
+        path: "recover-cart/:token",
+        element: <RecoverCartPage />,
+      },
+      
       {
         path: "contact",
         element: (

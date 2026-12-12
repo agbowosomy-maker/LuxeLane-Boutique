@@ -12,6 +12,14 @@ from .views import (
     RemoveCouponView,
     GiftOptionsView,
     RedeemPointsView,
+    CartRecoveryConsentView,
+)
+
+# NEW: Import recovery views
+from .recovery_views import (
+    CartRecoveryDetailView,
+    RestoreAbandonedCartView,
+    AbandonedCartAnalyticsView,
 )
 
 urlpatterns = [
@@ -57,5 +65,27 @@ urlpatterns = [
         "gift-options/",
         GiftOptionsView.as_view(),
         name="cart-gift-options",
+    ),
+    path(
+        "recovery-consent/",
+        CartRecoveryConsentView.as_view(),
+        name="cart-recovery-consent",
+    ),
+    
+    # NEW: Recovery Routes
+    path(
+        "recovery/<uuid:token>/",
+        CartRecoveryDetailView.as_view(),
+        name="cart-recovery-detail",
+    ),
+    path(
+        "recovery/<uuid:token>/restore/",
+        RestoreAbandonedCartView.as_view(),
+        name="cart-recovery-restore",
+    ),
+    path(
+        "admin/recovery-analytics/",
+        AbandonedCartAnalyticsView.as_view(),
+        name="abandoned-cart-analytics",
     ),
 ]

@@ -71,6 +71,7 @@ class CheckoutView(APIView):
                         if request.user.is_authenticated
                         else None
                     ),
+                    source_cart_id=cart.pk,
                     email=data["email"],
                     first_name=data["first_name"],
                     last_name=data["last_name"],
@@ -290,9 +291,9 @@ class OrderReceiptView(APIView):
     """
     Public receipt endpoint.
 
-    - Authenticated users: can only view receipts for their own orders.
-    - Guests: must supply ?email=... that matches the order email.
-    - Guest attempts are throttled (scope: guest_order_lookup) to
+- Authenticated users: can only view receipts for their own orders.
+- Guests: must supply ?email=... that matches the order email.
+- Guest attempts are throttled (scope: guest_order_lookup) to
       prevent email guessing.
     """
 

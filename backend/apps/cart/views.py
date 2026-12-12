@@ -1,12 +1,10 @@
-
 import uuid
 from decimal import Decimal
 
 from django.conf import settings
-from django.db import transaction
-from django.db.models import Prefetch
+from django.utils import timezone
 
-from rest_framework import status
+from rest_framework import status, permissions
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -17,6 +15,7 @@ from .serializers import (
     AddCartItemSerializer,
     CartItemSerializer,
     UpdateCartItemSerializer,
+    CartRecoveryConsentSerializer,
 )
 
 from .services import (
@@ -26,11 +25,19 @@ from .services import (
     get_request_cart,
     merge_guest_cart,
 )
+from .services.abandonment import invalidate_open_recovery_logs
 
 from .promotion_services import (
     validate_coupon,
     calculate_coupon_discount,
 )
+
+
+def _touch_cart_after_mutation(cart):
+    now = timezone.now()
+    cart.updated_at = now
+    cart.save(update_fields=["updated_at"])
+    invalidate_open_recovery_logs(cart)
 
 
 def calculate_cart_subtotal(cart):
@@ -291,6 +298,7 @@ class UpdateCartItemView(APIView):
 
         item.quantity = quantity
         item.save(update_fields=["quantity", "updated_at"])
+        _touch_cart_after_mutation(cart)
 
         return Response(cart_response(cart))
 
@@ -314,6 +322,8 @@ class RemoveCartItemView(APIView):
                 {"detail": "Cart item not found."},
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+        _touch_cart_after_mutation(cart)
 
         return Response(cart_response(cart))
 
@@ -345,6 +355,7 @@ class SaveForLaterView(APIView):
         item.save(
             update_fields=["saved_for_later", "updated_at"]
         )
+        _touch_cart_after_mutation(cart)
 
         return Response(cart_response(cart))
 
@@ -376,6 +387,7 @@ class MoveToBagView(APIView):
         item.save(
             update_fields=["saved_for_later", "updated_at"]
         )
+        _touch_cart_after_mutation(cart)
 
         return Response(cart_response(cart))
 
@@ -456,6 +468,7 @@ class ApplyCouponView(APIView):
         cart.save(
             update_fields=["applied_coupon", "updated_at"]
         )
+        _touch_cart_after_mutation(cart)
 
         return Response({
             "message": "Coupon applied successfully.",
@@ -481,6 +494,7 @@ class RemoveCouponView(APIView):
         cart.save(
             update_fields=["applied_coupon", "updated_at"]
         )
+        _touch_cart_after_mutation(cart)
 
         return Response({
             "message": "Coupon removed.",
@@ -607,3 +621,51 @@ class RedeemPointsView(APIView):
             "message": "Reward points updated.",
             "cart": cart_response(cart),
         })
+
+
+class CartRecoveryConsentView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        serializer = CartRecoveryConsentSerializer(
+            data=request.data
+        )
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data["email"]
+        consent = serializer.validated_data["consent"]
+
+        cart = get_request_cart(request)
+
+        if not cart:
+            return Response(
+                {"detail": "Cart not found."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        cart.recovery_email = email
+        cart.recovery_email_consent = consent
+        cart.recovery_consent_at = (
+            timezone.now() if consent else None
+        )
+
+        cart.save(
+            update_fields=[
+                "recovery_email",
+                "recovery_email_consent",
+                "recovery_consent_at",
+                "updated_at",
+            ]
+        )
+
+        if not consent:
+            invalidate_open_recovery_logs(cart)
+
+        return Response(
+            {
+                "message": "Recovery preferences updated.",
+                "recovery_email": cart.recovery_email,
+                "recovery_email_consent": cart.recovery_email_consent,
+            },
+            status=status.HTTP_200_OK,
+        )

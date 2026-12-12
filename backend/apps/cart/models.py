@@ -41,6 +41,20 @@ class Cart(models.Model):
         blank=True,
     )
 
+    recovery_email = models.EmailField(
+        blank=True,
+        default="",
+    )
+
+    recovery_email_consent = models.BooleanField(
+        default=False,
+    )
+
+    recovery_consent_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -199,7 +213,6 @@ class CouponRedemption(models.Model):
         related_name="redemptions",
     )
 
-    # UPDATED: Made nullable for guest orders
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -208,7 +221,6 @@ class CouponRedemption(models.Model):
         blank=True,
     )
 
-    # NEW: Email snapshot for guest orders
     email = models.EmailField(blank=True)
 
     order_reference = models.CharField(
@@ -222,7 +234,6 @@ class CouponRedemption(models.Model):
         indexes = [
             models.Index(fields=["coupon", "user"]),
         ]
-        # NEW: Prevent the same order from redeeming the same coupon twice
         constraints = [
             models.UniqueConstraint(
                 fields=["coupon", "order_reference"],
@@ -231,6 +242,87 @@ class CouponRedemption(models.Model):
         ]
 
     def __str__(self):
-        # UPDATED: Handle guest users who don't have an account
         identifier = str(self.user) if self.user else self.email
-        return f"{identifier} — {self.coupon.code}"                                                                                 
+        return f"{identifier} — {self.coupon.code}"
+
+
+class AbandonedCartLog(models.Model):
+    class Status(models.TextChoices):
+        OPEN = "OPEN", "Open"
+        RECOVERED = "RECOVERED", "Recovered"
+        EXPIRED = "EXPIRED", "Expired"
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    cart = models.ForeignKey(
+        "cart.Cart",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="abandonment_logs",
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="abandoned_cart_logs",
+    )
+
+    email = models.EmailField(
+        blank=True,
+        help_text="Snapshot of the email used for recovery.",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.OPEN,
+        db_index=True,
+    )
+
+    abandoned_at = models.DateTimeField(
+        default=timezone.now,
+    )
+
+    expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    first_reminder_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    second_reminder_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    recovery_email_sent_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    recovered_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["status", "created_at"]),
+        ]
+
+    def __str__(self):
+        return f"Abandoned Log {self.id} - {self.status}"

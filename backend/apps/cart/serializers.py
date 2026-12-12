@@ -130,3 +130,15 @@ class UpdateCartItemSerializer(serializers.Serializer):
         min_value=1,
         max_value=20,
     )
+
+
+# ---------------------------------------------------------
+# NEW: ABANDONED CART RECOVERY SERIALIZER
+# ---------------------------------------------------------
+
+class CartRecoveryConsentSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    consent = serializers.BooleanField()
+
+    def validate_email(self, value):
+        return value.strip().lower()

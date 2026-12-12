@@ -1,0 +1,86 @@
+
+.recovery-consent {
+  padding: 22px;
+  border: 1px solid #E5DFD7;
+  background: #FFFFFF;
+}
+
+.recovery-consent-heading {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  color: #B8864B;
+}
+
+.recovery-consent-heading h3 {
+  margin: 0 0 7px;
+  color: #181512;
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+}
+
+.recovery-consent-heading p {
+  margin: 0;
+  color: #6E655F;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.recovery-consent form {
+  display: grid;
+  gap: 16px;
+}
+
+.recovery-consent form > label:first-child {
+  display: grid;
+  gap: 8px;
+  color: #181512;
+  font-size: 12px;
+}
+
+.recovery-consent input[type="email"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #E5DFD7;
+  background: #FAF8F5;
+  font: inherit;
+}
+
+.recovery-consent-checkbox {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: #6E655F;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.recovery-consent-checkbox input {
+  margin-top: 3px;
+  accent-color: #181512;
+}
+
+.recovery-consent button {
+  padding: 13px;
+  border: none;
+  background: #181512;
+  color: #FFFFFF;
+  cursor: pointer;
+  font: inherit;
+}
+
+.recovery-consent button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.recovery-consent-success {
+  color: #2E6F40;
+  font-size: 12px;
+}
+
+.recovery-consent-error {
+  color: #A8383B;
+  font-size: 12px;
+}

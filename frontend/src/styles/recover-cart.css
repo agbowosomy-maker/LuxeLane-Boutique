@@ -1,0 +1,150 @@
+
+.recover-page {
+  min-height: 75vh;
+  padding: 65px 20px;
+  background: #FAF8F5;
+}
+
+.recover-container {
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.recover-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 25px;
+  background: #F1ECE6;
+  color: #B8864B;
+}
+
+.recover-container > span {
+  display: block;
+  color: #B8864B;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.recover-container h1 {
+  margin: 15px 0;
+  color: #181512;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(32px, 5vw, 45px);
+  text-align: center;
+}
+
+.recover-intro {
+  max-width: 450px;
+  margin: 0 auto 30px;
+  color: #6E655F;
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.recover-items {
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+}
+
+.recover-items article {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 19px;
+  border-bottom: 1px solid #E5DFD7;
+}
+
+.recover-items strong,
+.recover-items small {
+  display: block;
+}
+
+.recover-items small {
+  margin-top: 6px;
+  color: #6E655F;
+  font-size: 12px;
+}
+
+.recover-items article > strong {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.recover-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 0;
+  border-bottom: 1px solid #E5DFD7;
+}
+
+.recover-total span {
+  color: #6E655F;
+  font-size: 13px;
+}
+
+.recover-total strong {
+  color: #181512;
+  font-size: 16px;
+}
+
+.recover-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 20px 0;
+  color: #6E655F;
+}
+
+.recover-notice p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.recover-container > button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  background: #181512;
+  color: #FFFFFF;
+  font: inherit;
+  cursor: pointer;
+}
+
+.recover-container > button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.recover-shop-link {
+  display: block;
+  margin-top: 20px;
+  color: #6E655F;
+  text-align: center;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.recover-error {
+  color: #A8383B;
+  font-size: 13px;
+}
+
+.recover-state {
+  min-height: 60vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 30px;
+  text-align: center;
+}

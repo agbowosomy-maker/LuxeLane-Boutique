@@ -1,10 +1,17 @@
-
 import uuid
 
 from django.db import transaction
-from django.db.models import F
+from django.utils import timezone
 
-from .models import Cart, CartItem
+from apps.cart.models import Cart, CartItem
+from apps.cart.services.abandonment import invalidate_open_recovery_logs
+
+
+def _touch_cart(cart):
+    now = timezone.now()
+    cart.updated_at = now
+    cart.save(update_fields=["updated_at"])
+    invalidate_open_recovery_logs(cart)
 
 
 def get_or_create_user_cart(user):
@@ -83,6 +90,8 @@ def add_item(cart, product, variant, quantity):
             quantity=quantity,
         )
 
+    _touch_cart(cart)
+
     return item
 
 
@@ -101,6 +110,8 @@ def merge_guest_cart(user, guest_token):
         saved_for_later=False
     ).select_related("product", "variant")
 
+    merged_any = False
+
     for guest_item in guest_items:
         try:
             add_item(
@@ -109,15 +120,19 @@ def merge_guest_cart(user, guest_token):
                 variant=guest_item.variant,
                 quantity=guest_item.quantity,
             )
+            merged_any = True
         except ValueError:
             # Preserve the valid items already merged.
             # The frontend can refresh and display the remaining items.
             continue
 
-    guest_cart.items.filter(saved_for_later=True).update(
+    saved_updated = guest_cart.items.filter(saved_for_later=True).update(
         cart=user_cart
     )
 
     guest_cart.delete()
+
+    if merged_any or saved_updated:
+        _touch_cart(user_cart)
 
     return user_cart

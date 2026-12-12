@@ -7,6 +7,8 @@ from django.utils import timezone
 from apps.orders.models import Order
 from apps.payments.models import Payment
 from apps.payments.services.email_integration import queue_payment_confirmation
+from apps.cart.services.abandonment import mark_cart_recovered
+from apps.cart.models import Cart
 
 
 class PaymentVerificationError(Exception):
@@ -220,5 +222,18 @@ def fulfil_successful_payment(payment_id, data):
     transaction.on_commit(
         lambda: queue_payment_confirmation(payment.pk)
     )
+
+    # Mark Abandoned Cart as Recovered ONLY after database commits
+    def recover_abandoned_cart():
+        cart = None
+        if getattr(order, "source_cart_id", None):
+            cart = Cart.objects.filter(pk=order.source_cart_id).first()
+        if not cart and order.user_id:
+            cart = Cart.objects.filter(user_id=order.user_id).first()
+
+        if cart:
+            mark_cart_recovered(cart, order=order)
+
+    transaction.on_commit(recover_abandoned_cart)
 
     return order

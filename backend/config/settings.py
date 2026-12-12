@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from decouple import config, Csv
 from datetime import timedelta
@@ -68,6 +67,16 @@ RETURN_WINDOW_DAYS = 14
 LOYALTY_POINTS_PER_NAIRA = 0.001
 LOYALTY_POINT_VALUE_NGN = 10
 LOYALTY_MAX_REDEMPTION_PERCENT = 20
+
+# Abandoned cart recovery configuration
+ABANDONMENT_MINUTES = config("ABANDONMENT_MINUTES", default=60, cast=int)
+RECOVERY_FIRST_REMINDER_HOURS = config(
+    "RECOVERY_FIRST_REMINDER_HOURS", default=1, cast=int
+)
+RECOVERY_SECOND_REMINDER_HOURS = config(
+    "RECOVERY_SECOND_REMINDER_HOURS", default=24, cast=int
+)
+RECOVERY_EXPIRY_DAYS = config("RECOVERY_EXPIRY_DAYS", default=7, cast=int)
 
 EMAIL_BACKEND = config(
     "EMAIL_BACKEND",
