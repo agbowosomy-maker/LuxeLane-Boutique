@@ -16,6 +16,11 @@ import ResetPasswordPage from "../pages/ResetPasswordPage";
 import AccountOrdersPage from "../pages/AccountOrdersPage";
 import OrderDetailPage from "../pages/OrderDetailPage";
 import GuestOrderLookupPage from "../pages/GuestOrderLookupPage";
+import OrderReceiptPage from "../pages/OrderReceiptPage";
+import ProtectedRoute from "../components/ProtectedRoute";
+import ReturnRequestPage from "../pages/ReturnRequestPage";
+import MyReturnsPage from "../pages/MyReturnsPage";
+import ReturnDetailPage from "../pages/ReturnDetailPage";
 
 const router = createBrowserRouter([
   {
@@ -70,6 +75,38 @@ const router = createBrowserRouter([
       {
         path: "account/orders/:reference",
         element: <OrderDetailPage />,
+      },
+      {
+        path: "account/orders/:reference/receipt",
+        element: (
+          <ProtectedRoute>
+            <OrderReceiptPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "account/orders/:reference/return",
+        element: (
+          <ProtectedRoute>
+            <ReturnRequestPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "account/returns",
+        element: (
+          <ProtectedRoute>
+            <MyReturnsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "account/returns/:reference",
+        element: (
+          <ProtectedRoute>
+            <ReturnDetailPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "track-order",

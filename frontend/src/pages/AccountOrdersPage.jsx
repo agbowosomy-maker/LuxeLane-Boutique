@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Package, ArrowRight } from "lucide-react";
@@ -66,6 +65,23 @@ function AccountOrdersPage() {
                     Keep track of your LuxeLane purchases.
                 </p>
             </div>
+
+            <nav className="account-orders__nav">
+                <Link
+                    to="/account/orders"
+                    className="account-orders__nav-link account-orders__nav-link--active"
+                    aria-current="page"
+                >
+                    My Orders
+                </Link>
+
+                <Link
+                    to="/account/returns"
+                    className="account-orders__nav-link"
+                >
+                    My Returns & Exchanges
+                </Link>
+            </nav>
 
             {orders.length === 0 ? (
                 <div className="account-orders__empty">

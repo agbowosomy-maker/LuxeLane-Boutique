@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -67,6 +66,25 @@ function OrderDetailPage() {
                 <p>
                     Reference: <strong>{order.reference}</strong>
                 </p>
+
+                {order.payment_status === "PAID" && (
+                    <Link
+                        to={`/account/orders/${order.reference}/receipt`}
+                        className="order-detail__receipt-link"
+                    >
+                        View receipt
+                    </Link>
+                )}
+
+                {order.status === "DELIVERED" &&
+                    order.payment_status === "PAID" && (
+                        <Link
+                            to={`/account/orders/${order.reference}/return`}
+                            className="order-detail__return-link"
+                        >
+                            Request a return or exchange
+                        </Link>
+                    )}
             </div>
 
             <OrderStatusTracker order={order} />

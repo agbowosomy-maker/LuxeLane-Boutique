@@ -1,0 +1,98 @@
+
+.my-returns-page {
+  min-height: 70vh;
+  padding: 60px 20px;
+  background: #FAF8F5;
+}
+
+.my-returns-container {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.my-returns-container header {
+  margin-bottom: 35px;
+}
+
+.my-returns-container header span {
+  color: #B8864B;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.my-returns-container header h1 {
+  margin: 12px 0;
+  font-family: "Playfair Display", serif;
+  color: #181512;
+  font-size: 36px;
+}
+
+.my-returns-container header p {
+  color: #6E655F;
+  font-size: 14px;
+}
+
+.returns-empty,
+.return-history-card {
+  padding: 25px;
+  background: #FFFFFF;
+  border: 1px solid #E5DFD7;
+}
+
+.returns-empty {
+  text-align: center;
+}
+
+.returns-empty h2 {
+  font-family: "Playfair Display", serif;
+}
+
+.returns-empty p {
+  color: #6E655F;
+}
+
+.returns-empty a,
+.return-history-card a {
+  color: #B8864B;
+  text-decoration: none;
+}
+
+.returns-list {
+  display: grid;
+  gap: 14px;
+}
+
+.return-history-card {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  align-items: center;
+  gap: 20px;
+}
+
+.return-history-card span,
+.return-history-card strong {
+  display: block;
+}
+
+.return-history-card span {
+  margin-bottom: 7px;
+  color: #6E655F;
+  font-size: 11px;
+}
+
+.return-history-card strong {
+  color: #181512;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.my-returns-state {
+  padding: 60px;
+  text-align: center;
+}
+
+@media (max-width: 750px) {
+  .return-history-card {
+    grid-template-columns: 1fr 1fr;
+  }
+}
