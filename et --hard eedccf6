@@ -1,0 +1,38 @@
+[33m5e7c516[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m HEAD@{0}: reset: moving to HEAD~1
+[33meedccf6[m HEAD@{1}: reset: moving to HEAD~1
+[33m981e894[m HEAD@{2}: commit: Disable GitHub Actions CI
+[33meedccf6[m HEAD@{3}: reset: moving to HEAD~1
+[33m98e614d[m HEAD@{4}: reset: moving to HEAD~1
+[33m726922d[m HEAD@{5}: commit: Set full VITE_API_BASE_URL in CI workflow
+[33m98e614d[m HEAD@{6}: commit: Fix CI DJANGO_SECRET_KEY and frontend tests
+[33meedccf6[m HEAD@{7}: commit: Harden application security and add error monitoring
+[33m5e7c516[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m HEAD@{8}: commit: Complete frontend and backend unit and end-to-end testing
+[33md744977[m HEAD@{9}: commit: Build consultations editorial and store policies
+[33m467a927[m HEAD@{10}: commit: Build admin order fulfilment and refund management and Fix JWT token storage in authentication context
+[33m340fd75[m HEAD@{11}: commit: Build admin product and inventory management
+[33m3e026f5[m HEAD@{12}: commit: Build admin analytics and reporting
+[33m2d69bfb[m HEAD@{13}: commit: Build admin dashboard foundation
+[33m5cc8351[m HEAD@{14}: commit: Implement customer accounts wishlists and reviews
+[33m2718841[m HEAD@{15}: commit: Implement abandoned cart recovery system
+[33md64090b[m HEAD@{16}: commit: Build receipts and customer returns management for backend
+[33mfbd6cab[m HEAD@{17}: commit: Build receipts and customer returns management
+[33mef4bad0[m HEAD@{18}: commit (amend): Build customer order management and delivery tracking for backend
+[33mb648f10[m HEAD@{19}: commit: Build customer order management and delivery tracking
+[33md0ca76d[m HEAD@{20}: commit: Build customer order management and delivery tracking
+[33m505e2ed[m HEAD@{21}: commit: Integrate transactional email notifications
+[33mc1cd4ff[m HEAD@{22}: commit: Strengthen payment security and transaction reliability
+[33m63bcdbf[m HEAD@{23}: commit: Integrate Paystack payments and verification
+[33m9e807aa[m HEAD@{24}: commit: Build LuxeLane checkout and delivery management
+[33m568e3de[m HEAD@{25}: commit: Build LuxeLane promotions and loyalty pages
+[33m7c4bd1c[m HEAD@{26}: commit: Build LuxeLane shopping cart management
+[33m22947dd[m HEAD@{27}: commit: Build LuxeLane product detail pages and variant selection
+[33m7b14c5a[m HEAD@{28}: commit: Build LuxeLane product catalogue and discovery
+[33m4f5ea98[m HEAD@{29}: commit: Build LuxeLane editorial homepage and merchandising sections
+[33m4580a72[m HEAD@{30}: commit: Build responsive LuxeLane storefront navigation and layout
+[33md7ed1dd[m HEAD@{31}: commit: Build React architecture and LuxeLane design system
+[33m3382b97[m HEAD@{32}: commit: Build universal multi-brand product catalogue
+[33m56de16c[m HEAD@{33}: commit: Implement JWT authentication and user permissions
+[33m80d21bf[m HEAD@{34}: commit: Set up PostgreSQL and initial database models
+[33m9eb4676[m HEAD@{35}: commit: Configure Django backend architecture and core API
+[33m4a8035c[m HEAD@{36}: Branch: renamed refs/heads/master to refs/heads/main
+[33m4a8035c[m HEAD@{38}: commit (initial): Initial LuxeLane Boutique project setup

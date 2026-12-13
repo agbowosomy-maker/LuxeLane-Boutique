@@ -1,0 +1,37 @@
+.page-loader {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  background: #faf8f5;
+}
+
+.page-loader p {
+  margin: 0;
+  color: #6e655f;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+}
+
+.page-loader__spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e5dfd7;
+  border-top-color: #b8864b;
+  border-radius: 50%;
+  animation: luxelane-spin 0.8s linear infinite;
+}
+
+@keyframes luxelane-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-loader__spinner {
+    animation-duration: 2s;
+  }
+}

@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from decouple import config, Csv
 from datetime import timedelta
@@ -12,6 +13,15 @@ initialise_sentry()
 # --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+# --------------------------------------------------
+# TEST FIXTURES
+# --------------------------------------------------
+
+FIXTURE_DIRS = [
+    BASE_DIR / "apps" / "catalog" / "tests" / "fixtures",
+]
 
 
 # --------------------------------------------------
@@ -71,6 +81,11 @@ INSTALLED_APPS = [
     "apps.editorial.apps.EditorialConfig"
 ]
 
+
+# --------------------------------------------------
+# BUSINESS CONFIGURATION
+# --------------------------------------------------
+
 LOW_STOCK_THRESHOLD = config(
     "LOW_STOCK_THRESHOLD",
     default=5,
@@ -89,15 +104,39 @@ LOYALTY_POINTS_PER_NAIRA = 0.001
 LOYALTY_POINT_VALUE_NGN = 10
 LOYALTY_MAX_REDEMPTION_PERCENT = 20
 
-# Abandoned cart recovery configuration
-ABANDONMENT_MINUTES = config("ABANDONMENT_MINUTES", default=60, cast=int)
+
+# --------------------------------------------------
+# ABANDONED CART CONFIGURATION
+# --------------------------------------------------
+
+ABANDONMENT_MINUTES = config(
+    "ABANDONMENT_MINUTES",
+    default=60,
+    cast=int
+)
+
 RECOVERY_FIRST_REMINDER_HOURS = config(
-    "RECOVERY_FIRST_REMINDER_HOURS", default=1, cast=int
+    "RECOVERY_FIRST_REMINDER_HOURS",
+    default=1,
+    cast=int
 )
+
 RECOVERY_SECOND_REMINDER_HOURS = config(
-    "RECOVERY_SECOND_REMINDER_HOURS", default=24, cast=int
+    "RECOVERY_SECOND_REMINDER_HOURS",
+    default=24,
+    cast=int
 )
-RECOVERY_EXPIRY_DAYS = config("RECOVERY_EXPIRY_DAYS", default=7, cast=int)
+
+RECOVERY_EXPIRY_DAYS = config(
+    "RECOVERY_EXPIRY_DAYS",
+    default=7,
+    cast=int
+)
+
+
+# --------------------------------------------------
+# EMAIL CONFIGURATION
+# --------------------------------------------------
 
 EMAIL_BACKEND = config(
     "EMAIL_BACKEND",
@@ -110,31 +149,51 @@ EMAIL_USE_SSL = config("EMAIL_USE_SSL", default=True, cast=bool)
 EMAIL_USE_TLS = config("EMAIL_USE_TLS", default=False, cast=bool)
 EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="resend")
 EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+
 DEFAULT_FROM_EMAIL = config(
     "DEFAULT_FROM_EMAIL",
     default="LuxeLane Boutique <onboarding@resend.dev>",
 )
-SUPPORT_EMAIL = config("SUPPORT_EMAIL", default=DEFAULT_FROM_EMAIL)
+
+SUPPORT_EMAIL = config(
+    "SUPPORT_EMAIL",
+    default=DEFAULT_FROM_EMAIL
+)
+
 EMAIL_TIMEOUT = config("EMAIL_TIMEOUT", default=20, cast=int)
 
-# LuxeLane delivery configuration
+
+# --------------------------------------------------
+# DELIVERY CONFIGURATION
+# --------------------------------------------------
+
 STANDARD_DELIVERY_FEE = 2500
 EXPRESS_DELIVERY_FEE = 5000
 STORE_PICKUP_FEE = 0
-
-FREE_DELIVERY_THRESHOLD = 100000
 
 STANDARD_DELIVERY_MIN_DAYS = 3
 STANDARD_DELIVERY_MAX_DAYS = 5
 EXPRESS_DELIVERY_MIN_DAYS = 1
 EXPRESS_DELIVERY_MAX_DAYS = 2
 
+
+# --------------------------------------------------
+# PAYMENT CONFIGURATION
+# --------------------------------------------------
+
 PAYSTACK_SECRET_KEY = config("PAYSTACK_SECRET_KEY", default="")
 PAYSTACK_PUBLIC_KEY = config("PAYSTACK_PUBLIC_KEY", default="")
 PAYSTACK_WEBHOOK_SECRET = config("PAYSTACK_WEBHOOK_SECRET", default="")
-PAYSTACK_BASE_URL = config("PAYSTACK_BASE_URL", default="https://api.paystack.co")
 
-FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:5173")
+PAYSTACK_BASE_URL = config(
+    "PAYSTACK_BASE_URL",
+    default="https://api.paystack.co"
+)
+
+FRONTEND_URL = config(
+    "FRONTEND_URL",
+    default="http://localhost:5173"
+)
 
 
 # --------------------------------------------------
@@ -163,8 +222,18 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 
-AXES_FAILURE_LIMIT = config("AXES_FAILURE_LIMIT", default=5, cast=int)
-AXES_COOLOFF_TIME = config("AXES_COOLOFF_TIME", default=1, cast=int)
+AXES_FAILURE_LIMIT = config(
+    "AXES_FAILURE_LIMIT",
+    default=5,
+    cast=int
+)
+
+AXES_COOLOFF_TIME = config(
+    "AXES_COOLOFF_TIME",
+    default=1,
+    cast=int
+)
+
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_PARAMETERS = ["username", "ip_address"]
 
@@ -297,12 +366,13 @@ REST_FRAMEWORK = {
         "guest_lookup": "5/hour",
         "reviews": "10/hour",
         "consultations": "10/hour",
-        "guest_order_lookup": "5/hour", # Legacy scope
+        "guest_order_lookup": "5/hour",
     },
 
     "DEFAULT_PAGINATION_CLASS": (
         "rest_framework.pagination.PageNumberPagination"
     ),
+
     "PAGE_SIZE": 10,
 }
 
@@ -338,8 +408,8 @@ CORS_ALLOW_CREDENTIALS = True
 # FILE UPLOAD LIMITS
 # --------------------------------------------------
 
-DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB
-FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024   # 5MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 FILE_UPLOAD_PERMISSIONS = 0o644
 
 
