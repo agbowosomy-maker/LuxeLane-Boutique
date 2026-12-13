@@ -37,14 +37,12 @@ class Payment(models.Model):
         decimal_places=2,
     )
 
-    # Tracks cumulative refunded amount in Naira
     refunded_amount = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         default=Decimal("0.00"),
     )
 
-    # Tracks the timestamp of the last refund
     last_refunded_at = models.DateTimeField(
         null=True,
         blank=True,
@@ -97,6 +95,7 @@ class Payment(models.Model):
 
 
 class PaymentEvent(models.Model):
+
     class ProcessingStatus(models.TextChoices):
         RECEIVED = "RECEIVED", "Received"
         PROCESSED = "PROCESSED", "Processed"
@@ -138,13 +137,11 @@ class PaymentEvent(models.Model):
         return f"{self.event_type} ({self.event_id})"
 
 
-# ---------------------------------------------------------
-# NEW MODEL: PAYMENT REFUND AUDIT TRAIL
-# ---------------------------------------------------------
-
 class PaymentRefund(models.Model):
+
     class Status(models.TextChoices):
         PENDING = "PENDING", "Pending"
+        PROCESSING = "PROCESSING", "Processing"
         SUCCESS = "SUCCESS", "Successful"
         FAILED = "FAILED", "Failed"
 
@@ -171,9 +168,7 @@ class PaymentRefund(models.Model):
         decimal_places=2,
     )
 
-    reason = models.CharField(
-        max_length=255,
-    )
+    reason = models.CharField(max_length=255)
 
     status = models.CharField(
         max_length=20,
@@ -197,9 +192,7 @@ class PaymentRefund(models.Model):
         blank=True,
     )
 
-    created_at = models.DateTimeField(
-        auto_now_add=True,
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     completed_at = models.DateTimeField(
         null=True,
@@ -209,16 +202,9 @@ class PaymentRefund(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [
-            models.Index(
-                fields=["payment", "status"]
-            ),
-            models.Index(
-                fields=["order", "created_at"]
-            ),
+            models.Index(fields=["payment", "status"]),
+            models.Index(fields=["order", "created_at"]),
         ]
 
     def __str__(self):
-        return (
-            f"Refund {self.reference} - "
-            f"{self.amount} NGN"
-        )
+        return f"Refund {self.reference} - {self.amount} NGN"

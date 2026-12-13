@@ -1,9 +1,13 @@
+from decimal import Decimal
+
 from rest_framework import serializers
+
 from apps.payments.models import PaymentRefund
 
 
 class PaymentInitialiseSerializer(serializers.Serializer):
     order_reference = serializers.UUIDField()
+
     # Required for guest checkout; optional for signed-in customers.
     email = serializers.EmailField(required=False)
 
@@ -12,14 +16,13 @@ class PaymentVerifySerializer(serializers.Serializer):
     reference = serializers.CharField(max_length=100)
 
 
-# --- NEW REFUND SERIALIZERS ---
-
 class AdminRefundRequestSerializer(serializers.Serializer):
     amount = serializers.DecimalField(
         max_digits=12,
         decimal_places=2,
-        min_value=0.01,
+        min_value=Decimal("0.01"),
     )
+
     reason = serializers.CharField(
         max_length=255,
         allow_blank=False,

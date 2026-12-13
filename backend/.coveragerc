@@ -1,0 +1,23 @@
+﻿[run]
+source =
+    apps
+    config
+omit =
+    */migrations/*
+    */tests/*
+    */test_*.py
+    */__init__.py
+    */admin.py
+    manage.py
+    */apps.py
+branch = True
+
+[report]
+skip_covered = True
+show_missing = True
+precision = 2
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    pass

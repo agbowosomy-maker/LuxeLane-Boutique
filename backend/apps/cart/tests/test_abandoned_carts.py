@@ -1,22 +1,77 @@
-
 from datetime import timedelta
+from decimal import Decimal
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
-from apps.cart.models import AbandonedCartLog
+from apps.cart.models import AbandonedCartLog, Cart, CartItem
 from apps.cart.services.abandonment import (
-    get_recovery_email,
     create_abandoned_cart_log,
-    mark_cart_recovered,
+    get_recovery_email,
     invalidate_open_recovery_logs,
+    mark_cart_recovered,
 )
+from apps.catalog.models import Brand, Category, Product
+
+User = get_user_model()
 
 
 class AbandonedCartTests(TestCase):
 
+    def make_customer(self, email="cust@example.com", password="pwd"):
+        return User.objects.create_user(email=email, password=password)
+
+    def make_cart(self, user=None, **kwargs):
+        if user is None:
+            user = self.make_customer()
+        defaults = {
+            "user": user,
+            "recovery_email": "",
+            "recovery_email_consent": False,
+        }
+        defaults.update(kwargs)
+        return Cart.objects.create(**defaults)
+
+    def make_cart_item(self, cart, product=None, quantity=1, saved_for_later=False):
+        if product is None:
+            brand, _ = Brand.objects.get_or_create(
+                slug="default-brand",
+                defaults={"name": "Default Brand"},
+            )
+            category, _ = Category.objects.get_or_create(
+                slug="default-category",
+                defaults={"name": "Default Category"},
+            )
+            product = Product.objects.create(
+                name="Sample Item",
+                slug=f"sample-item-{CartItem.objects.count() + 1}",
+                price=Decimal("2500.00"),
+                product_type=Product.ProductType.CLOTHING,
+                brand=brand,
+                category=category,
+            )
+        return CartItem.objects.create(
+            cart=cart,
+            product=product,
+            quantity=quantity,
+            saved_for_later=saved_for_later,
+        )
+
+    def make_abandoned_log(self, cart, **kwargs):
+        now = timezone.now()
+        defaults = {
+            "cart": cart,
+            "user": cart.user,
+            "email": cart.recovery_email or (cart.user.email if cart.user else "test@example.com"),
+            "status": AbandonedCartLog.Status.OPEN,
+            "abandoned_at": now,
+            "expires_at": now + timedelta(days=7),
+        }
+        defaults.update(kwargs)
+        return AbandonedCartLog.objects.create(**defaults)
+
     def setUp(self):
-        # Replace with your existing Phase 11 cart fixture.
         self.user = self.make_customer()
         self.cart = self.make_cart(user=self.user)
 

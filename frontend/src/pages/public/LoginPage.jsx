@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import api from "../services/api"; // Adjust path if necessary
+import api from "../../services/api";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -60,7 +60,6 @@ export default function LoginPage() {
           <div className="auth-field">
             <div className="auth-label-row">
               <label htmlFor="password">Password</label>
-              {/* HERE IS THE LINK YOU ASKED FOR */}
               <Link to="/forgot-password" className="auth-forgot-link">
                 Forgot your password?
               </Link>

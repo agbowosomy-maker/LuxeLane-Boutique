@@ -1,30 +1,47 @@
-from django.urls import reverse
 from django.contrib.auth import get_user_model
-from rest_framework.test import APITestCase
+from django.urls import reverse
 from rest_framework import status
+from rest_framework.test import APITestCase
 
 from apps.accounts.models import WishlistItem
-from apps.catalog.models import Product, Brand, Category
+from apps.catalog.models import Brand, Category, Product
 
 User = get_user_model()
+
+
+def get_results(data):
+    if isinstance(data, dict) and "results" in data:
+        return data["results"]
+    return data
+
 
 class WishlistAPITests(APITestCase):
     def setUp(self):
         self.user = User.objects.create_user(email="customer@example.com", password="password123")
         self.other_user = User.objects.create_user(email="other@example.com", password="password123")
-        
+
         self.brand = Brand.objects.create(name="Test Brand", slug="test-brand")
         self.category = Category.objects.create(name="Test Cat", slug="test-cat")
         self.product = Product.objects.create(
-            name="Test Product", slug="test-product", price=1000, 
-            brand=self.brand, category=self.category, is_active=True
+            name="Test Product",
+            slug="test-product",
+            price=1000,
+            product_type=Product.ProductType.CLOTHING,
+            brand=self.brand,
+            category=self.category,
+            is_active=True,
         )
         self.inactive_product = Product.objects.create(
-            name="Dead Product", slug="dead-product", price=1000, 
-            brand=self.brand, category=self.category, is_active=False
+            name="Dead Product",
+            slug="dead-product",
+            price=1000,
+            product_type=Product.ProductType.CLOTHING,
+            brand=self.brand,
+            category=self.category,
+            is_active=False,
         )
-        
-        self.wishlist_url = reverse("wishlist-list")
+
+        self.wishlist_url = reverse("wishlist")
         self.toggle_url = reverse("wishlist-toggle", kwargs={"product_id": self.product.id})
 
     def test_authenticated_customer_can_add_a_product(self):
@@ -52,7 +69,8 @@ class WishlistAPITests(APITestCase):
         WishlistItem.objects.create(user=self.user, product=self.product)
         self.client.force_authenticate(user=self.other_user)
         response = self.client.get(self.wishlist_url)
-        self.assertEqual(len(response.data), 0) # Other user has no items
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(get_results(response.data)), 0)  # Other user has no items
 
     def test_inactive_products_cannot_be_newly_added(self):
         self.client.force_authenticate(user=self.user)

@@ -1,15 +1,11 @@
-import requests
-
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
-from django.core.exceptions import ValidationError
 
-from apps.payments.models import PaymentRefund
-from apps.payments.services.refunds import (
-    request_paystack_refund,
-)
+from apps.payments.models import Payment, PaymentRefund
+from apps.payments.services import paystack
 
 
 @transaction.atomic
@@ -19,8 +15,6 @@ def reserve_refund(
     reason,
     admin_user,
 ):
-    from apps.payments.models import Payment
-
     payment = (
         Payment.objects
         .select_for_update()
@@ -34,7 +28,7 @@ def reserve_refund(
             "Refund amount must be greater than zero."
         )
 
-    if payment.status != "SUCCESS":
+    if payment.status != Payment.Status.SUCCESS:
         raise ValidationError(
             "Only successfully paid transactions can be refunded."
         )
@@ -80,11 +74,10 @@ def reserve_refund(
 
 def submit_refund(refund_id):
     """
-    Submit an already reserved refund to Paystack.
+    Submit a reserved refund to Paystack.
 
-    If a request times out or the response is ambiguous,
-    leave the record in PROCESSING for reconciliation.
-    Do not blindly submit it again.
+    A refund remains PROCESSING until Paystack confirms
+    that the refund has actually been processed.
     """
 
     refund = (
@@ -103,38 +96,18 @@ def submit_refund(refund_id):
         or refund.payment.reference
     )
 
-    try:
-        response_data = request_paystack_refund(
-            transaction_reference=transaction_reference,
-            amount=refund.amount,
-            reason=refund.reason,
-        )
+    response_data = paystack.refund_transaction(
+        transaction_reference=transaction_reference,
+        amount=refund.amount,
+    )
 
-    except requests.exceptions.RequestException:
-        PaymentRefund.objects.filter(
-            pk=refund.pk,
-            status=PaymentRefund.Status.PENDING,
-        ).update(
-            status=PaymentRefund.Status.PROCESSING,
-            response_data={
-                "message": (
-                    "The refund submission outcome is uncertain. "
-                    "Reconcile with Paystack before retrying."
-                )
-            },
-        )
+    provider_reference = str(
+        response_data.get("id", "")
+    )
 
-        raise
-
-    except ValueError:
-        PaymentRefund.objects.filter(
-            pk=refund.pk,
-            status=PaymentRefund.Status.PENDING,
-        ).update(
-            status=PaymentRefund.Status.FAILED,
-        )
-
-        raise
+    provider_status = str(
+        response_data.get("status", "")
+    ).lower()
 
     PaymentRefund.objects.filter(
         pk=refund.pk,
@@ -142,18 +115,22 @@ def submit_refund(refund_id):
     ).update(
         status=PaymentRefund.Status.PROCESSING,
         response_data=response_data,
-        provider_reference=str(
-            response_data.get("data", {}).get("id", "")
-        ),
+        provider_reference=provider_reference,
     )
 
-    return PaymentRefund.objects.get(pk=refund.pk)
+    refund.refresh_from_db()
+
+    if provider_status in {"processed", "success", "successful"}:
+        return complete_refund(
+            refund.pk,
+            provider_reference=provider_reference,
+        )
+
+    return refund
 
 
 @transaction.atomic
 def complete_refund(refund_id, provider_reference=""):
-    from apps.payments.models import Payment
-
     refund = (
         PaymentRefund.objects
         .select_for_update()
@@ -178,14 +155,19 @@ def complete_refund(refund_id, provider_reference=""):
     payment.refunded_amount += refund.amount
     payment.last_refunded_at = timezone.now()
 
-    if payment.refunded_amount >= payment.amount:
-        payment.status = "REFUNDED"
+    fully_refunded = (
+        payment.refunded_amount >= payment.amount
+    )
+
+    if fully_refunded:
+        payment.status = Payment.Status.REFUNDED
 
     payment.save(
         update_fields=[
             "refunded_amount",
             "last_refunded_at",
             "status",
+            "updated_at",
         ]
     )
 
@@ -203,15 +185,16 @@ def complete_refund(refund_id, provider_reference=""):
         ]
     )
 
-    order = refund.order
-
-    if payment.refunded_amount >= payment.amount:
+    if fully_refunded:
+        order = refund.order
         order.payment_status = "REFUNDED"
         order.status = "REFUNDED"
+
         order.save(
             update_fields=[
                 "payment_status",
                 "status",
+                "updated_at",
             ]
         )
 

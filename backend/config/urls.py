@@ -1,3 +1,4 @@
+
 from django.contrib import admin
 from django.urls import path, include
 
@@ -7,64 +8,76 @@ urlpatterns = [
 
     path(
         "api/",
-        include("apps.core.urls")
+        include("apps.core.urls"),
     ),
 
     path(
         "api/auth/",
-        include("apps.accounts.urls")
+        include("apps.accounts.urls"),
     ),
 
     path(
         "api/catalog/",
-        include("apps.catalog.urls")
+        include("apps.catalog.urls"),
     ),
 
-    path("api/cart/", 
-         include("apps.cart.urls")
+    path(
+        "api/cart/",
+        include("apps.cart.urls"),
     ),
 
-   path("api/loyalty/", 
-        include("apps.loyalty.urls")
+    path(
+        "api/loyalty/",
+        include("apps.loyalty.urls"),
     ),
 
-    path("api/orders/", 
-        include("apps.orders.urls")
+    path(
+        "api/orders/",
+        include("apps.orders.urls"),
     ),
 
-    path("api/payments/", 
-        include("apps.payments.urls")
+    path(
+        "api/payments/",
+        include("apps.payments.urls"),
     ),
 
-    path("api/returns/",
+    path(
+        "api/returns/",
         include("apps.returns.urls"),
     ),
 
     path(
-        "api/admin/",
-        include("apps.admin_dashboard.urls")
+        "api/reviews/",
+        include("apps.reviews.urls"),
     ),
 
-    path("api/admin/analytics/",
+    path(
+        "api/admin/",
+        include("apps.admin_dashboard.urls"),
+    ),
+
+    path(
+        "api/admin/analytics/",
         include("apps.analytics.urls"),
     ),
 
-    path("api/admin/inventory/",
+    path(
+        "api/admin/inventory/",
         include("apps.catalog.admin_tools.urls"),
     ),
 
     path(
-    "api/consultations/",
-    include("apps.consultations.urls"),
-),
+        "api/consultations/",
+        include("apps.consultations.urls"),
+    ),
 
-path(
-    "api/editorial/",
-    include("apps.editorial.urls"),
-),
+    path(
+        "api/editorial/",
+        include("apps.editorial.urls"),
+    ),
 
-path(
-    "api/admin/consultations/",
-    include("apps.consultations.admin_urls"),
-),
+    path(
+        "api/admin/consultations/",
+        include("apps.consultations.admin_urls"),
+    ),
 ]

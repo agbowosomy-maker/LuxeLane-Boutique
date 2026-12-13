@@ -4,6 +4,28 @@ from django.db import transaction
 from apps.orders.models import Order, OrderStatusHistory
 
 
+# Allowed order fulfilment transitions.
+#
+# A paid order can be shipped directly from PROCESSING or moved
+# through CONFIRMED first.
+ALLOWED_ORDER_TRANSITIONS = {
+    Order.Status.PENDING_PAYMENT: [],
+    Order.Status.PROCESSING: [
+        Order.Status.CONFIRMED,
+        Order.Status.SHIPPED,
+    ],
+    Order.Status.CONFIRMED: [
+        Order.Status.SHIPPED,
+    ],
+    Order.Status.SHIPPED: [
+        Order.Status.DELIVERED,
+    ],
+    Order.Status.DELIVERED: [],
+    Order.Status.CANCELLED: [],
+    Order.Status.REFUNDED: [],
+}
+
+
 @transaction.atomic
 def record_order_status(
     *,
@@ -20,20 +42,11 @@ def record_order_status(
 
     previous_status = locked_order.status
 
+    # Repeating the current status must not create duplicate history.
     if previous_status == new_status:
         return locked_order, False
 
-    allowed_transitions = {
-        "PENDING_PAYMENT": [],
-        "PROCESSING": ["CONFIRMED"],
-        "CONFIRMED": ["SHIPPED"],
-        "SHIPPED": ["DELIVERED"],
-        "DELIVERED": [],
-        "CANCELLED": [],
-        "REFUNDED": [],
-    }
-
-    allowed = allowed_transitions.get(
+    allowed = ALLOWED_ORDER_TRANSITIONS.get(
         previous_status,
         [],
     )
@@ -46,16 +59,16 @@ def record_order_status(
 
     locked_order.status = new_status
 
+    locked_order.save(
+        update_fields=["status", "updated_at"]
+    )
+
     OrderStatusHistory.objects.create(
         order=locked_order,
         previous_status=previous_status,
         new_status=new_status,
         note=note,
         changed_by=changed_by,
-    )
-
-    locked_order.save(
-        update_fields=["status", "updated_at"]
     )
 
     return locked_order, True

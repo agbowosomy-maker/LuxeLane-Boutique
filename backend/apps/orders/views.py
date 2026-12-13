@@ -1,3 +1,4 @@
+
 from django.db import transaction
 from django.utils import timezone
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -20,6 +21,7 @@ from apps.orders.serializers import (
     OrderReceiptSerializer,
 )
 from apps.orders.services.checkout import calculate_checkout
+from apps.orders.services.status import record_order_status
 from apps.orders.permissions import IsLuxeLaneAdmin
 from apps.orders.pagination import OrderPagination
 from apps.core.services.email_service import queue_email, send_queued_email
@@ -291,10 +293,9 @@ class OrderReceiptView(APIView):
     """
     Public receipt endpoint.
 
-- Authenticated users: can only view receipts for their own orders.
-- Guests: must supply ?email=... that matches the order email.
-- Guest attempts are throttled (scope: guest_order_lookup) to
-      prevent email guessing.
+    Authenticated users can only view receipts for their own orders.
+    Guests must supply an email matching the order email.
+    Guest attempts are throttled to prevent email guessing.
     """
 
     permission_classes = [AllowAny]
@@ -405,53 +406,89 @@ class AdminOrderTrackingView(APIView):
 
         new_status = data.get("status")
 
-        if new_status in (Order.Status.SHIPPED, Order.Status.DELIVERED):
+        # An order must be paid before it can be shipped or delivered.
+        if new_status in (
+            Order.Status.SHIPPED,
+            Order.Status.DELIVERED,
+        ):
             if order.payment_status != Order.PaymentStatus.PAID:
                 raise DRFValidationError(
                     "You cannot dispatch or deliver an unpaid order."
                 )
 
+        # A tracking number is required before shipping.
         if new_status == Order.Status.SHIPPED:
             tracking_num = data.get(
                 "tracking_number",
                 order.tracking_number,
             )
+
             if not tracking_num:
                 raise DRFValidationError(
                     "A tracking number is required before marking an order as shipped."
                 )
 
-        previous_status = order.status
+        # Update courier and tracking details.
+        fields_to_update = []
 
         if "courier_name" in data:
             order.courier_name = data["courier_name"]
+            fields_to_update.append("courier_name")
+
         if "tracking_number" in data:
             order.tracking_number = data["tracking_number"]
+            fields_to_update.append("tracking_number")
+
         if "tracking_url" in data:
             order.tracking_url = data["tracking_url"]
+            fields_to_update.append("tracking_url")
+
         if "estimated_delivery_date" in data:
-            order.estimated_delivery_date = data["estimated_delivery_date"]
+            order.estimated_delivery_date = data[
+                "estimated_delivery_date"
+            ]
+            fields_to_update.append("estimated_delivery_date")
+
         if "fulfilment_note" in data:
             order.fulfilment_note = data["fulfilment_note"]
+            fields_to_update.append("fulfilment_note")
 
-        if new_status and new_status != previous_status:
-            order.status = new_status
-
-            if new_status == Order.Status.SHIPPED:
-                order.shipped_at = timezone.now()
-            elif new_status == Order.Status.DELIVERED:
-                order.delivered_at = timezone.now()
-
-        order.save()
-
-        if new_status and new_status != previous_status:
-            OrderStatusHistory.objects.create(
-                order=order,
-                previous_status=previous_status,
-                new_status=new_status,
-                note=data.get("fulfilment_note", ""),
-                changed_by=request.user,
+        # The enclosing transaction rolls back these changes if the
+        # requested status transition is invalid.
+        if fields_to_update:
+            order.save(
+                update_fields=fields_to_update + ["updated_at"]
             )
+
+        if new_status and new_status != order.status:
+
+            if (
+                new_status == Order.Status.SHIPPED
+                and not order.shipped_at
+            ):
+                order.shipped_at = timezone.now()
+                order.save(
+                    update_fields=["shipped_at", "updated_at"]
+                )
+
+            if (
+                new_status == Order.Status.DELIVERED
+                and not order.delivered_at
+            ):
+                order.delivered_at = timezone.now()
+                order.save(
+                    update_fields=["delivered_at", "updated_at"]
+                )
+
+            try:
+                order, _ = record_order_status(
+                    order=order,
+                    new_status=new_status,
+                    changed_by=request.user,
+                    note=data.get("fulfilment_note", ""),
+                )
+            except ValueError as exc:
+                raise DRFValidationError(str(exc))
 
         return Response(
             {

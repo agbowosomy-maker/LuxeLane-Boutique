@@ -1,4 +1,7 @@
+
 import uuid
+
+from decimal import Decimal
 
 from django.conf import settings
 from django.core.validators import MinValueValidator
@@ -247,6 +250,7 @@ class CouponRedemption(models.Model):
 
 
 class AbandonedCartLog(models.Model):
+
     class Status(models.TextChoices):
         OPEN = "OPEN", "Open"
         RECOVERED = "RECOVERED", "Recovered"
@@ -277,6 +281,19 @@ class AbandonedCartLog(models.Model):
     email = models.EmailField(
         blank=True,
         help_text="Snapshot of the email used for recovery.",
+    )
+
+    # Historical snapshot of the products in the cart.
+    cart_snapshot = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
+    # Historical subtotal at the time the cart was abandoned.
+    subtotal_snapshot = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=Decimal("0.00"),
     )
 
     status = models.CharField(

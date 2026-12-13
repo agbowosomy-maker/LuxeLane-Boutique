@@ -1,0 +1,40 @@
+
+# Environment files
+/.env
+/.env.*
+!/.env.example
+!/.env.test
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Django databases
+db.sqlite3
+db.sqlite3-journal
+test_db.sqlite3
+test_test_db.sqlite3
+
+# Test and coverage output
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Uploaded and generated files
+media/
+test_media/
+staticfiles/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

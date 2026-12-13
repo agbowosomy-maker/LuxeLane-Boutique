@@ -1,12 +1,13 @@
+
 import uuid
 
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, status
+
+from rest_framework import generics, status, serializers
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.throttling import ScopedRateThrottle
-from rest_framework import serializers
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -16,7 +17,13 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 
 from apps.catalog.models import Product
-from .models import CustomerProfile, CustomerAddress, WishlistItem
+
+from .models import (
+    CustomerProfile,
+    CustomerAddress,
+    WishlistItem,
+)
+
 from .serializers import (
     RegisterSerializer,
     UserSerializer,
@@ -25,7 +32,9 @@ from .serializers import (
     CustomerAddressSerializer,
     WishlistItemSerializer,
 )
+
 from .permissions import IsCustomer, IsStoreAdmin
+
 from .services.addresses import (
     save_customer_address,
     set_default_address,
@@ -64,25 +73,33 @@ class LogoutView(APIView):
     def post(self, request):
         serializer = LogoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+
         refresh_token = serializer.validated_data["refresh"]
 
         try:
             token = RefreshToken(refresh_token)
+
             if str(token["user_id"]) != str(request.user.pk):
                 return Response(
-                    {"detail": "You cannot revoke another user's token."},
-                    status=status.HTTP_403_FORBIDDEN
+                    {
+                        "detail": (
+                            "You cannot revoke another user's token."
+                        )
+                    },
+                    status=status.HTTP_403_FORBIDDEN,
                 )
+
             token.blacklist()
+
         except TokenError:
             return Response(
                 {"detail": "Invalid or expired refresh token."},
-                status=status.HTTP_400_BAD_REQUEST
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         return Response(
             {"detail": "Successfully logged out."},
-            status=status.HTTP_205_RESET_CONTENT
+            status=status.HTTP_205_RESET_CONTENT,
         )
 
 
@@ -91,6 +108,7 @@ class CurrentUserView(APIView):
 
     def get(self, request):
         serializer = UserSerializer(request.user)
+
         return Response(serializer.data)
 
 
@@ -117,36 +135,53 @@ class AdminOnlyView(APIView):
 
 
 # ---------------------------------------------------------
-# CUSTOMER PROFILE & ADDRESS VIEWS
+# CUSTOMER PROFILE
 # ---------------------------------------------------------
 
 class CustomerProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get_profile(self, user):
-        profile, _ = CustomerProfile.objects.get_or_create(user=user)
+        profile, _ = CustomerProfile.objects.get_or_create(
+            user=user
+        )
+
         return profile
 
     def get(self, request):
         profile = self.get_profile(request.user)
+
         serializer = CustomerProfileSerializer(profile)
+
         return Response(serializer.data)
 
     def patch(self, request):
         profile = self.get_profile(request.user)
+
         serializer = CustomerProfileSerializer(
             profile,
             data=request.data,
             partial=True,
+            context={"request": request},
         )
+
         serializer.is_valid(raise_exception=True)
         serializer.save()
+
         return Response(serializer.data)
 
+
+# ---------------------------------------------------------
+# CUSTOMER ADDRESSES
+# ---------------------------------------------------------
 
 class CustomerAddressListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = CustomerAddressSerializer
+
+    # The address endpoint returns a plain list, matching the
+    # existing address API test and frontend list handling.
+    pagination_class = None
 
     def get_queryset(self):
         return CustomerAddress.objects.filter(
@@ -156,39 +191,50 @@ class CustomerAddressListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         address = save_customer_address(
             user=self.request.user,
-            validated_data=serializer.validated_data
+            validated_data=serializer.validated_data,
         )
+
         serializer.instance = address
 
 
-class CustomerAddressDetailView(generics.RetrieveUpdateDestroyAPIView):
+class CustomerAddressDetailView(
+    generics.RetrieveUpdateDestroyAPIView
+):
     permission_classes = [IsAuthenticated]
     serializer_class = CustomerAddressSerializer
 
     def get_queryset(self):
-        return CustomerAddress.objects.filter(user=self.request.user)
+        return CustomerAddress.objects.filter(
+            user=self.request.user
+        )
 
     def perform_update(self, serializer):
         address = serializer.save()
+
         if address.is_default:
-            set_default_address(address)
+            set_default_address(
+                user=self.request.user,
+                address_id=address.pk,
+            )
 
 
 class SetDefaultAddressView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, address_id):
-        address = get_object_or_404(
-            CustomerAddress,
-            pk=address_id,
-            user=request.user
+        address = set_default_address(
+            user=request.user,
+            address_id=address_id,
         )
-        set_default_address(address)
-        return Response({"message": "Default address updated."})
+
+        return Response({
+            "message": "Default address updated.",
+            "address": CustomerAddressSerializer(address).data,
+        }, status=status.HTTP_200_OK)
 
 
 # ---------------------------------------------------------
-# WISHLIST VIEWS
+# WISHLIST
 # ---------------------------------------------------------
 
 class WishlistListView(generics.ListAPIView):
@@ -198,7 +244,7 @@ class WishlistListView(generics.ListAPIView):
     def get_queryset(self):
         return WishlistItem.objects.filter(
             user=self.request.user,
-            product__is_active=True
+            product__is_active=True,
         ).select_related("product")
 
 
@@ -212,25 +258,29 @@ class WishlistToggleView(APIView):
         product = get_object_or_404(
             Product,
             pk=product_id,
-            is_active=True
+            is_active=True,
         )
 
         item, created = WishlistItem.objects.get_or_create(
             user=request.user,
-            product=product
+            product=product,
         )
 
         if not created:
             item.delete()
+
             return Response({
                 "saved": False,
-                "message": "Product removed from wishlist."
+                "message": "Product removed from wishlist.",
             })
 
-        return Response({
-            "saved": True,
-            "message": "Product added to wishlist."
-        }, status=status.HTTP_201_CREATED)
+        return Response(
+            {
+                "saved": True,
+                "message": "Product added to wishlist.",
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class WishlistRemoveView(APIView):
@@ -240,29 +290,47 @@ class WishlistRemoveView(APIView):
         item = get_object_or_404(
             WishlistItem,
             pk=item_id,
-            user=request.user
+            user=request.user,
         )
-        item.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
 
+        item.delete()
+
+        return Response(
+            status=status.HTTP_204_NO_CONTENT
+        )
+
+
+# ---------------------------------------------------------
+# WISHLIST SHARING
+# ---------------------------------------------------------
 
 class GenerateWishlistShareView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        profile, _ = CustomerProfile.objects.get_or_create(user=request.user)
-        share_id = getattr(profile, "wishlist_share_token", None) or getattr(
-            profile, "share_id", None
+        profile, _ = CustomerProfile.objects.get_or_create(
+            user=request.user
+        )
+
+        share_id = (
+            getattr(profile, "wishlist_share_token", None)
+            or getattr(profile, "share_id", None)
         )
 
         if not share_id:
             share_id = uuid.uuid4()
+
             if hasattr(profile, "wishlist_share_token"):
                 profile.wishlist_share_token = share_id
-                profile.save(update_fields=["wishlist_share_token"])
+                profile.save(
+                    update_fields=["wishlist_share_token"]
+                )
+
             elif hasattr(profile, "share_id"):
                 profile.share_id = share_id
-                profile.save(update_fields=["share_id"])
+                profile.save(
+                    update_fields=["share_id"]
+                )
 
         return Response(
             {
@@ -277,17 +345,26 @@ class PublicWishlistView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, share_id):
-        profile = (
-            CustomerProfile.objects.filter(wishlist_share_token=share_id)
-            .select_related("user")
-            .first()
-            if hasattr(CustomerProfile, "wishlist_share_token")
-            else CustomerProfile.objects.filter(share_id=share_id)
-            .select_related("user")
-            .first()
-            if hasattr(CustomerProfile, "share_id")
-            else None
-        )
+        if hasattr(CustomerProfile, "wishlist_share_token"):
+            profile = (
+                CustomerProfile.objects.filter(
+                    wishlist_share_token=share_id
+                )
+                .select_related("user")
+                .first()
+            )
+
+        elif hasattr(CustomerProfile, "share_id"):
+            profile = (
+                CustomerProfile.objects.filter(
+                    share_id=share_id
+                )
+                .select_related("user")
+                .first()
+            )
+
+        else:
+            profile = None
 
         if not profile:
             return Response(
@@ -300,7 +377,11 @@ class PublicWishlistView(APIView):
             product__is_active=True,
         ).select_related("product")
 
-        serializer = WishlistItemSerializer(items, many=True)
+        serializer = WishlistItemSerializer(
+            items,
+            many=True,
+        )
+
         return Response(
             {
                 "share_id": str(share_id),

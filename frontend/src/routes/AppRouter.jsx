@@ -24,6 +24,7 @@ import OrderReceiptPage from "../pages/OrderReceiptPage";
 import ReturnRequestPage from "../pages/ReturnRequestPage";
 import MyReturnsPage from "../pages/MyReturnsPage";
 import ReturnDetailPage from "../pages/ReturnDetailPage";
+import LoginPage from "../pages/public/LoginPage"; // <-- NEW IMPORT
 
 // Account Pages
 import AccountDashboardPage from "../pages/account/AccountDashboardPage";
@@ -80,14 +81,10 @@ const router = createBrowserRouter([
         path: "product/:slug",
         element: <ProductDetailPage />,
       },
+      // UPDATED: Using actual LoginPage
       {
         path: "login",
-        element: (
-          <RoutePlaceholder
-            title="Welcome Back"
-            description="Sign in to your LuxeLane account."
-          />
-        ),
+        element: <LoginPage />,
       },
       {
         path: "register",
@@ -362,7 +359,6 @@ const router = createBrowserRouter([
             path: "/admin/returns",
             element: <AdminReturnsPage />,
           },
-          // NEW ROUTES
           {
             path: "/admin/consultations",
             element: <AdminConsultationsPage />,
