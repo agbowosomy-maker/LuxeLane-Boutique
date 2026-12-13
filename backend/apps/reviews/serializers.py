@@ -1,11 +1,15 @@
-
 from rest_framework import serializers
 
 from apps.reviews.models import ProductReview, ReviewImage
 from apps.orders.models import Order, OrderItem
+from apps.core.validators import validate_image_upload
 
 
 class ReviewImageSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField(
+        validators=[validate_image_upload]  # APPLIED VALIDATOR
+    )
+
     class Meta:
         model = ReviewImage
         fields = ["id", "image", "created_at"]

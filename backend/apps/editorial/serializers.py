@@ -5,17 +5,16 @@ from apps.editorial.models import (
     EditorialPost,
     FrequentlyAskedQuestion,
 )
+from apps.core.validators import validate_image_upload
 
 
 class EditorialCategorySerializer(serializers.ModelSerializer):
-
     class Meta:
         model = EditorialCategory
         fields = ["id", "name", "slug", "description"]
 
 
 class EditorialPostSerializer(serializers.ModelSerializer):
-
     category_details = EditorialCategorySerializer(
         source="category",
         read_only=True,
@@ -24,6 +23,13 @@ class EditorialPostSerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(
         source="author.get_full_name",
         read_only=True,
+    )
+    
+    # APPLIED VALIDATOR TO COVER IMAGE
+    cover_image = serializers.ImageField(
+        validators=[validate_image_upload],
+        required=False,
+        allow_null=True
     )
 
     class Meta:
@@ -47,7 +53,6 @@ class EditorialPostSerializer(serializers.ModelSerializer):
 
 
 class FAQSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = FrequentlyAskedQuestion
         fields = [
@@ -55,5 +60,5 @@ class FAQSerializer(serializers.ModelSerializer):
             "question",
             "answer",
             "group",
-            "display_order",
+            "display_order", 
         ]

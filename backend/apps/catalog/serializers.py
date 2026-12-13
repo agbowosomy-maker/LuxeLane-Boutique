@@ -5,6 +5,7 @@ from .models import (
     Brand, Category, Product, ProductImage, ProductVariant, BackInStockAlert,
 )
 from apps.reviews.services.ratings import get_product_rating_summary
+from apps.core.validators import validate_image_upload
 
 
 class BrandSerializer(serializers.ModelSerializer):
@@ -29,7 +30,10 @@ class CategorySerializer(serializers.ModelSerializer):
 
 class ProductImageSerializer(serializers.ModelSerializer):
     # Use ImageField for uploads, and keep image_url as a read-only fallback
-    image = serializers.ImageField(required=False)
+    image = serializers.ImageField(
+        required=False,
+        validators=[validate_image_upload]  # APPLIED VALIDATOR
+    )
     image_url = serializers.URLField(required=False, allow_blank=True)
 
     class Meta:
@@ -43,7 +47,6 @@ class ProductImageSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         """Ensure the API returns the full URL for uploaded images."""
         representation = super().to_representation(instance)
-        # If the model has an image file, return its URL
         if instance.image:
             request = self.context.get("request")
             if request:
@@ -53,7 +56,6 @@ class ProductImageSerializer(serializers.ModelSerializer):
         return representation
 
     def validate(self, attrs):
-        # Ensure either image or image_url is provided on creation
         if not self.instance and not attrs.get("image") and not attrs.get("image_url"):
             raise serializers.ValidationError("Either 'image' (file) or 'image_url' must be provided.")
         return attrs
@@ -61,19 +63,14 @@ class ProductImageSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         product = validated_data["product"]
         is_primary = validated_data.get("is_primary", False)
-
-        # If this image is marked as primary, unmark all other images for this product
         if is_primary:
             ProductImage.objects.filter(product=product, is_primary=True).update(is_primary=False)
-
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
         is_primary = validated_data.get("is_primary", instance.is_primary)
-
         if is_primary:
             ProductImage.objects.filter(product=instance.product, is_primary=True).exclude(pk=instance.pk).update(is_primary=False)
-
         return super().update(instance, validated_data)
 
 

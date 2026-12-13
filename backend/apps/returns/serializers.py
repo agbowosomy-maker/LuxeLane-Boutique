@@ -1,7 +1,7 @@
-
 from rest_framework import serializers
 
 from apps.orders.models import OrderItem
+from apps.core.validators import validate_image_upload
 from .models import (
     ReturnRequest,
     ReturnRequestItem,
@@ -12,6 +12,9 @@ from .services.eligibility import check_return_eligibility
 
 
 class ReturnEvidenceSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField(
+        validators=[validate_image_upload]  # APPLIED VALIDATOR
+    )
 
     class Meta:
         model = ReturnEvidence
@@ -20,12 +23,10 @@ class ReturnEvidenceSerializer(serializers.ModelSerializer):
 
 
 class ReturnRequestItemSerializer(serializers.ModelSerializer):
-
     product_name = serializers.CharField(
         source="order_item.product_name",
         read_only=True,
     )
-
     unit_price = serializers.DecimalField(
         source="order_item.unit_price_at_purchase",
         max_digits=12,
@@ -46,7 +47,6 @@ class ReturnRequestItemSerializer(serializers.ModelSerializer):
 
 
 class ReturnStatusHistorySerializer(serializers.ModelSerializer):
-
     class Meta:
         model = ReturnStatusHistory
         fields = [
@@ -58,7 +58,6 @@ class ReturnStatusHistorySerializer(serializers.ModelSerializer):
 
 
 class ReturnRequestSerializer(serializers.ModelSerializer):
-
     items = ReturnRequestItemSerializer(many=True)
     evidence = ReturnEvidenceSerializer(many=True, read_only=True)
     status_history = ReturnStatusHistorySerializer(many=True, read_only=True)

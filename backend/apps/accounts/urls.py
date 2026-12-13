@@ -12,13 +12,12 @@ from .views import (
     CustomerAddressListCreateView,
     CustomerAddressDetailView,
     SetDefaultAddressView,
-    # Wishlist Views
     WishlistListView,
     WishlistToggleView,
     WishlistRemoveView,
-    # Wishlist Sharing Views (You will need to create these in views.py)
     GenerateWishlistShareView,
     PublicWishlistView,
+    CloseAccountView,  # <-- NEW IMPORT
 )
 
 from apps.accounts.password_reset import (
@@ -35,6 +34,7 @@ urlpatterns = [
     path("refresh/", RefreshView.as_view(), name="token-refresh"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("me/", CurrentUserView.as_view(), name="current-user"),
+    path("me/close/", CloseAccountView.as_view(), name="close-account"), # <-- NEW ROUTE
 
     # ---------------------------------------------------------
     # PERMISSION TEST ROUTES
@@ -72,7 +72,7 @@ urlpatterns = [
     ),
 
     # ---------------------------------------------------------
-    # WISHLIST SHARING (NEW)
+    # WISHLIST SHARING
     # ---------------------------------------------------------
     path(
         "wishlist/share/",

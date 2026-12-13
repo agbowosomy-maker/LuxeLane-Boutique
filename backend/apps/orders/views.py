@@ -1,4 +1,3 @@
-
 from django.db import transaction
 from django.utils import timezone
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -10,7 +9,6 @@ from rest_framework.response import Response
 from rest_framework import status, generics, serializers
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.exceptions import NotFound, ValidationError as DRFValidationError
-from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 
 from apps.orders.models import Order, OrderItem, OrderStatusHistory
 from apps.orders.serializers import (
@@ -28,9 +26,16 @@ from apps.core.services.email_service import queue_email, send_queued_email
 
 from apps.cart.services import get_request_cart
 
+# NEW: Import throttles
+from apps.core.throttles import (
+    CheckoutRateThrottle,
+    GuestLookupRateThrottle,
+)
+
 
 class CheckoutView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [CheckoutRateThrottle]  # NEW
 
     def post(self, request):
         serializer = CheckoutSerializer(data=request.data)
@@ -242,11 +247,6 @@ class CustomerOrderDetailView(generics.RetrieveAPIView):
         )
 
 
-class GuestOrderLookupThrottle(AnonRateThrottle):
-    scope = "guest_order_lookup"
-    rate = "5/hour"
-
-
 class GuestOrderLookupSerializer(serializers.Serializer):
     reference = serializers.UUIDField()
     email = serializers.EmailField()
@@ -254,7 +254,7 @@ class GuestOrderLookupSerializer(serializers.Serializer):
 
 class GuestOrderLookupView(APIView):
     permission_classes = [AllowAny]
-    throttle_classes = [GuestOrderLookupThrottle]
+    throttle_classes = [GuestLookupRateThrottle]  # NEW
 
     def post(self, request):
         serializer = GuestOrderLookupSerializer(data=request.data)
@@ -290,20 +290,11 @@ class GuestOrderLookupView(APIView):
 
 
 class OrderReceiptView(APIView):
-    """
-    Public receipt endpoint.
-
-    Authenticated users can only view receipts for their own orders.
-    Guests must supply an email matching the order email.
-    Guest attempts are throttled to prevent email guessing.
-    """
-
     permission_classes = [AllowAny]
 
     def get_throttles(self):
         if not self.request.user.is_authenticated:
-            self.throttle_scope = "guest_order_lookup"
-            return [ScopedRateThrottle()]
+            return [GuestLookupRateThrottle()]
         return []
 
     def get(self, request, reference):
@@ -338,10 +329,7 @@ class OrderReceiptView(APIView):
 
 class AdminOrderListView(generics.ListAPIView):
     serializer_class = OrderListSerializer
-    permission_classes = [
-        IsAuthenticated,
-        IsLuxeLaneAdmin,
-    ]
+    permission_classes = [IsAuthenticated, IsLuxeLaneAdmin]
     pagination_class = OrderPagination
 
     def get_queryset(self):
@@ -364,10 +352,7 @@ class AdminOrderListView(generics.ListAPIView):
 
 class AdminOrderDetailView(generics.RetrieveAPIView):
     serializer_class = OrderDetailSerializer
-    permission_classes = [
-        IsAuthenticated,
-        IsLuxeLaneAdmin,
-    ]
+    permission_classes = [IsAuthenticated, IsLuxeLaneAdmin]
     lookup_field = "reference"
 
     def get_queryset(self):
@@ -381,10 +366,7 @@ class AdminOrderDetailView(generics.RetrieveAPIView):
 
 
 class AdminOrderTrackingView(APIView):
-    permission_classes = [
-        IsAuthenticated,
-        IsLuxeLaneAdmin,
-    ]
+    permission_classes = [IsAuthenticated, IsLuxeLaneAdmin]
 
     @transaction.atomic
     def patch(self, request, reference):
@@ -406,29 +388,22 @@ class AdminOrderTrackingView(APIView):
 
         new_status = data.get("status")
 
-        # An order must be paid before it can be shipped or delivered.
-        if new_status in (
-            Order.Status.SHIPPED,
-            Order.Status.DELIVERED,
-        ):
+        if new_status in (Order.Status.SHIPPED, Order.Status.DELIVERED):
             if order.payment_status != Order.PaymentStatus.PAID:
                 raise DRFValidationError(
                     "You cannot dispatch or deliver an unpaid order."
                 )
 
-        # A tracking number is required before shipping.
         if new_status == Order.Status.SHIPPED:
             tracking_num = data.get(
                 "tracking_number",
                 order.tracking_number,
             )
-
             if not tracking_num:
                 raise DRFValidationError(
                     "A tracking number is required before marking an order as shipped."
                 )
 
-        # Update courier and tracking details.
         fields_to_update = []
 
         if "courier_name" in data:
@@ -444,41 +419,26 @@ class AdminOrderTrackingView(APIView):
             fields_to_update.append("tracking_url")
 
         if "estimated_delivery_date" in data:
-            order.estimated_delivery_date = data[
-                "estimated_delivery_date"
-            ]
+            order.estimated_delivery_date = data["estimated_delivery_date"]
             fields_to_update.append("estimated_delivery_date")
 
         if "fulfilment_note" in data:
             order.fulfilment_note = data["fulfilment_note"]
             fields_to_update.append("fulfilment_note")
 
-        # The enclosing transaction rolls back these changes if the
-        # requested status transition is invalid.
         if fields_to_update:
             order.save(
                 update_fields=fields_to_update + ["updated_at"]
             )
 
         if new_status and new_status != order.status:
-
-            if (
-                new_status == Order.Status.SHIPPED
-                and not order.shipped_at
-            ):
+            if new_status == Order.Status.SHIPPED and not order.shipped_at:
                 order.shipped_at = timezone.now()
-                order.save(
-                    update_fields=["shipped_at", "updated_at"]
-                )
+                order.save(update_fields=["shipped_at", "updated_at"])
 
-            if (
-                new_status == Order.Status.DELIVERED
-                and not order.delivered_at
-            ):
+            if new_status == Order.Status.DELIVERED and not order.delivered_at:
                 order.delivered_at = timezone.now()
-                order.save(
-                    update_fields=["delivered_at", "updated_at"]
-                )
+                order.save(update_fields=["delivered_at", "updated_at"])
 
             try:
                 order, _ = record_order_status(

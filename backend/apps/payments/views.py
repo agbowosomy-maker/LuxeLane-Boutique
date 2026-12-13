@@ -1,4 +1,3 @@
-
 import hashlib
 import hmac
 import json
@@ -33,9 +32,13 @@ from apps.payments.services.refund_workflow import (
     submit_refund,
 )
 
+# NEW: Import throttles
+from apps.core.throttles import PaymentRateThrottle
+
 
 class PaymentInitialiseView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [PaymentRateThrottle]  # NEW
 
     def post(self, request):
         serializer = PaymentInitialiseSerializer(data=request.data)
@@ -203,13 +206,8 @@ class AdminOrderRefundView(APIView):
     permission_classes = [IsAuthenticated, IsLuxeLaneAdmin]
 
     def post(self, request, reference):
-        order = get_object_or_404(
-            Order,
-            reference=reference,
-        )
+        order = get_object_or_404(Order, reference=reference)
 
-        # Reject unpaid orders before looking up a payment
-        # or making any request to Paystack.
         if order.payment_status != Order.PaymentStatus.PAID:
             return Response(
                 {"detail": "Cannot refund an unpaid order."},
@@ -219,7 +217,6 @@ class AdminOrderRefundView(APIView):
         serializer = AdminRefundRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        # Only successfully paid payment records can be refunded.
         payment = order.payments.filter(
             status=Payment.Status.SUCCESS
         ).first()
@@ -271,10 +268,7 @@ class AdminOrderRefundHistoryView(APIView):
     permission_classes = [IsAuthenticated, IsLuxeLaneAdmin]
 
     def get(self, request, reference):
-        order = get_object_or_404(
-            Order,
-            reference=reference,
-        )
+        order = get_object_or_404(Order, reference=reference)
 
         refunds = PaymentRefund.objects.filter(
             order=order

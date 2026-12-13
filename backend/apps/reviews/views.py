@@ -1,4 +1,3 @@
-
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -7,6 +6,7 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from django.shortcuts import get_object_or_404
 
 from apps.orders.permissions import IsLuxeLaneAdmin
+from apps.core.throttles import ReviewRateThrottle
 from .models import ProductReview, ReviewImage
 from .serializers import (
     ProductReviewSerializer,
@@ -44,6 +44,7 @@ class CreateProductReviewView(generics.CreateAPIView):
     """
     serializer_class = CreateProductReviewSerializer
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ReviewRateThrottle]  # NEW
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

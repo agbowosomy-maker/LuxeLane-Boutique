@@ -1,4 +1,3 @@
-
 import uuid
 
 from django.shortcuts import get_object_or_404
@@ -7,7 +6,6 @@ from rest_framework import generics, status, serializers
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.throttling import ScopedRateThrottle
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
@@ -40,6 +38,11 @@ from .services.addresses import (
     set_default_address,
 )
 
+from apps.core.throttles import (
+    LoginRateThrottle,
+    RegistrationRateThrottle,
+)
+
 
 # ---------------------------------------------------------
 # AUTHENTICATION VIEWS
@@ -48,15 +51,13 @@ from .services.addresses import (
 class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "registration"
+    throttle_classes = [RegistrationRateThrottle]
 
 
 class LoginView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
     permission_classes = [AllowAny]
-    throttle_classes = [ScopedRateThrottle]
-    throttle_scope = "login"
+    throttle_classes = [LoginRateThrottle]
 
 
 class RefreshView(TokenRefreshView):
@@ -108,7 +109,6 @@ class CurrentUserView(APIView):
 
     def get(self, request):
         serializer = UserSerializer(request.user)
-
         return Response(serializer.data)
 
 
@@ -142,32 +142,24 @@ class CustomerProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get_profile(self, user):
-        profile, _ = CustomerProfile.objects.get_or_create(
-            user=user
-        )
-
+        profile, _ = CustomerProfile.objects.get_or_create(user=user)
         return profile
 
     def get(self, request):
         profile = self.get_profile(request.user)
-
         serializer = CustomerProfileSerializer(profile)
-
         return Response(serializer.data)
 
     def patch(self, request):
         profile = self.get_profile(request.user)
-
         serializer = CustomerProfileSerializer(
             profile,
             data=request.data,
             partial=True,
             context={"request": request},
         )
-
         serializer.is_valid(raise_exception=True)
         serializer.save()
-
         return Response(serializer.data)
 
 
@@ -178,9 +170,6 @@ class CustomerProfileView(APIView):
 class CustomerAddressListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = CustomerAddressSerializer
-
-    # The address endpoint returns a plain list, matching the
-    # existing address API test and frontend list handling.
     pagination_class = None
 
     def get_queryset(self):
@@ -193,24 +182,18 @@ class CustomerAddressListCreateView(generics.ListCreateAPIView):
             user=self.request.user,
             validated_data=serializer.validated_data,
         )
-
         serializer.instance = address
 
 
-class CustomerAddressDetailView(
-    generics.RetrieveUpdateDestroyAPIView
-):
+class CustomerAddressDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAuthenticated]
     serializer_class = CustomerAddressSerializer
 
     def get_queryset(self):
-        return CustomerAddress.objects.filter(
-            user=self.request.user
-        )
+        return CustomerAddress.objects.filter(user=self.request.user)
 
     def perform_update(self, serializer):
         address = serializer.save()
-
         if address.is_default:
             set_default_address(
                 user=self.request.user,
@@ -226,7 +209,6 @@ class SetDefaultAddressView(APIView):
             user=request.user,
             address_id=address_id,
         )
-
         return Response({
             "message": "Default address updated.",
             "address": CustomerAddressSerializer(address).data,
@@ -268,7 +250,6 @@ class WishlistToggleView(APIView):
 
         if not created:
             item.delete()
-
             return Response({
                 "saved": False,
                 "message": "Product removed from wishlist.",
@@ -292,12 +273,8 @@ class WishlistRemoveView(APIView):
             pk=item_id,
             user=request.user,
         )
-
         item.delete()
-
-        return Response(
-            status=status.HTTP_204_NO_CONTENT
-        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # ---------------------------------------------------------
@@ -322,15 +299,10 @@ class GenerateWishlistShareView(APIView):
 
             if hasattr(profile, "wishlist_share_token"):
                 profile.wishlist_share_token = share_id
-                profile.save(
-                    update_fields=["wishlist_share_token"]
-                )
-
+                profile.save(update_fields=["wishlist_share_token"])
             elif hasattr(profile, "share_id"):
                 profile.share_id = share_id
-                profile.save(
-                    update_fields=["share_id"]
-                )
+                profile.save(update_fields=["share_id"])
 
         return Response(
             {
@@ -353,7 +325,6 @@ class PublicWishlistView(APIView):
                 .select_related("user")
                 .first()
             )
-
         elif hasattr(CustomerProfile, "share_id"):
             profile = (
                 CustomerProfile.objects.filter(
@@ -362,7 +333,6 @@ class PublicWishlistView(APIView):
                 .select_related("user")
                 .first()
             )
-
         else:
             profile = None
 
@@ -377,10 +347,7 @@ class PublicWishlistView(APIView):
             product__is_active=True,
         ).select_related("product")
 
-        serializer = WishlistItemSerializer(
-            items,
-            many=True,
-        )
+        serializer = WishlistItemSerializer(items, many=True)
 
         return Response(
             {
@@ -388,4 +355,34 @@ class PublicWishlistView(APIView):
                 "items": serializer.data,
             },
             status=status.HTTP_200_OK,
+        )
+
+
+# ---------------------------------------------------------
+# ACCOUNT DELETION (NDPA COMPLIANCE)
+# ---------------------------------------------------------
+
+class CloseAccountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        
+        # Option A: Soft Delete (Recommended for e-commerce)
+        # We anonymize personal data but keep the order records for tax.
+        
+        user.is_active = False
+        user.email = f"deleted_{user.pk}@luxelane.com"
+        user.first_name = "Deleted"
+        user.last_name = "User"
+        user.phone_number = ""
+        user.save()
+        
+        # Delete non-essential personal data
+        user.saved_addresses.all().delete()
+        user.wishlist_items.all().delete()
+
+        return Response(
+            {"message": "Your account has been closed and personal data anonymized."},
+            status=status.HTTP_200_OK
         )

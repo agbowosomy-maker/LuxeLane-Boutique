@@ -5,7 +5,6 @@ from django.db import transaction
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.throttling import UserRateThrottle
 
 from apps.consultations.models import ConsultationSlot, ConsultationBooking
 from apps.consultations.serializers import (
@@ -16,9 +15,8 @@ from apps.consultations.serializers import (
 from apps.consultations.services.booking import create_booking, cancel_booking
 from apps.core.services.email_service import queue_email, send_queued_email
 
-
-class BookingThrottle(UserRateThrottle):
-    rate = "5/hour"
+# NEW: Import throttles
+from apps.core.throttles import ConsultationRateThrottle
 
 
 class AvailableConsultationSlotsView(generics.ListAPIView):
@@ -51,7 +49,7 @@ class MyConsultationBookingsView(generics.ListAPIView):
 
 class CreateConsultationBookingView(APIView):
     permission_classes = [permissions.IsAuthenticated]
-    throttle_classes = [BookingThrottle]
+    throttle_classes = [ConsultationRateThrottle]  # UPDATED
 
     def post(self, request):
         serializer = ConsultationBookingSerializer(data=request.data)
@@ -98,7 +96,7 @@ class CreateConsultationBookingView(APIView):
 
 class CancelConsultationBookingView(APIView):
     permission_classes = [permissions.IsAuthenticated]
-    throttle_classes = [BookingThrottle]
+    throttle_classes = [ConsultationRateThrottle]  # UPDATED
 
     def post(self, request, booking_id):
         serializer = ConsultationCancellationSerializer(data=request.data)
