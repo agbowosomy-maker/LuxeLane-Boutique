@@ -2,164 +2,164 @@
 # LuxeLane Boutique
 ## Full-Stack Fashion and Beauty E-Commerce Platform
 
-### Project Overview
+## Project summary
 
-LuxeLane Boutique is a full-stack e-commerce platform designed to provide a modern online shopping experience for fashion and beauty customers.
+LuxeLane Boutique is a full-stack fashion and beauty e-commerce application designed around a modern online shopping experience.
 
-The application combines product discovery, customer accounts, shopping cart management, checkout, payment processing, order tracking and administrative operations.
+The platform brings together product discovery, product variants, shopping bag management, customer authentication, checkout, payment verification and store administration.
 
-The project was developed to demonstrate practical software engineering skills across frontend development, backend architecture, database management, API integration, testing and deployment.
+The project demonstrates how a customer-facing React application can work with a Django REST Framework backend to support real e-commerce workflows.
 
-### Project Goals
+## Project objectives
 
-The primary goals were to:
+The project was developed to:
 
-- Build a complete e-commerce application.
-- Create a consistent and professional shopping experience.
-- Develop a REST API using Django REST Framework.
-- Implement customer authentication.
-- Manage products, variants and inventory.
-- Implement cart and checkout functionality.
-- Integrate Paystack payment processing.
-- Build administrative tools.
-- Apply software testing and security practices.
-- Deploy the application using free hosting services.
+- Build a complete shopping experience rather than an isolated storefront.
+- Create a consistent visual identity across the application.
+- Separate frontend presentation from backend business logic.
+- Implement customer authentication and protected account experiences.
+- Support product, cart, order and inventory workflows.
+- Integrate a payment gateway using a backend verification process.
+- Apply automated testing and security practices.
+- Prepare the application for a free-tier demonstration deployment.
 
-### My Role
+## My contribution
 
-Full-stack application development and project implementation.
+**Role:** Full-stack application developer.
 
-### Technologies Used
+My work covered the frontend, backend integration, application workflows, testing, deployment configuration and technical documentation.
 
-**Frontend**
-- React
-- JavaScript
-- HTML5
-- CSS3
-- Vite
-- Axios
-- React Router
+## Technology
 
-**Backend**
-- Python
-- Django
-- Django REST Framework
-- SimpleJWT
-- Waitress
+| Layer | Tools |
+|---|---|
+| Frontend | React, JavaScript, Vite |
+| Routing and API | React Router, Axios |
+| Backend | Python, Django, Django REST Framework |
+| Authentication | Simple JWT |
+| Database | SQLite locally; PostgreSQL when configured |
+| Application server | Waitress |
+| Static files | WhiteNoise |
+| Payments | Paystack |
+| Testing | Django tests, Vitest, React Testing Library, Playwright |
 
-**Database**
-- PostgreSQL
+Optional integrations are dependent on the application's environment configuration.
 
-**Integrations**
-- Paystack
-- Cloudinary, where configured
-- Email provider, where configured
-- Google Analytics 4
-- Meta Pixel
-- Sentry
+## Product experience
 
-**Testing**
-- Django Test Framework
-- Vitest
-- React Testing Library
-- Playwright
+The customer-facing application includes:
 
-### Main Features
+- Homepage and product discovery.
+- Product catalogue and product detail pages.
+- Product variant selection.
+- Shopping bag management.
+- Customer registration and login.
+- Guest and authenticated cart experiences.
+- Cart recovery.
+- Checkout and delivery information.
+- Payment initialisation and verification.
+- Customer account and order-related pages.
 
-1. Product catalogue and discovery.
-2. Product details and variant selection.
-3. Shopping cart and wishlist.
-4. Promotional codes and loyalty features.
-5. Customer authentication.
-6. Checkout and delivery options.
-7. Paystack test payment integration.
-8. Order tracking and receipts.
-9. Reviews and returns.
-10. Administrative dashboard.
-11. Inventory management.
-12. Business analytics.
+The administrative application supports store operations such as product, inventory and order management.
 
-### Design Approach
+## Design direction
 
-The interface uses a warm, editorial luxury-inspired visual identity.
+The visual direction uses a warm, editorial luxury-inspired identity.
 
-The design system combines:
+The palette combines Warm Alabaster, Crisp Ivory, Soft Sand, Deep Espresso Charcoal and Burnished Champagne Gold.
 
-- Warm Alabaster backgrounds.
-- Crisp Ivory surfaces.
-- Deep Espresso Charcoal typography.
-- Champagne Gold accents.
-- Playfair Display editorial headings.
-- Inter body typography.
+Playfair Display is used for editorial headings, while Inter provides readable typography for navigation, product information, prices and controls.
 
-The goal was to create a consistent shopping experience across the customer-facing and administrative sections.
+The aim is to give the storefront a recognisable identity while keeping shopping tasks clear and usable.
 
-### Technical Challenges
+## Architecture
 
-**1. Managing shopping cart data**
+The application uses a client-server structure.
 
-The application supports guest and authenticated shopping experiences.
+The React frontend handles presentation, navigation, user interaction and API communication. Django REST Framework handles validation, authentication, permissions and business operations. Persistent application data is stored in the configured relational database.
 
-Cart data must remain consistent when a guest signs in and merges their shopping bag with their account.
+The backend remains responsible for trusted operations such as order totals and payment verification.
 
-**2. Secure payment processing**
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the system overview.
 
-Payment processing requires backend verification rather than trusting the frontend payment callback.
+## Engineering challenges
 
-The backend validates payment information and handles payment fulfilment.
+The project involved several important engineering concerns:
 
-**3. Inventory consistency**
+1. Keeping guest and authenticated shopping bag data consistent.
+2. Protecting customer-only routes and account data.
+3. Verifying payment status on the backend.
+4. Preventing duplicate payment fulfilment.
+5. Keeping inventory and order records consistent.
+6. Maintaining a consistent frontend across customer and administrative pages.
+7. Testing workflows across backend, frontend and browser levels.
 
-Inventory changes must be protected against duplicate processing and conflicting transactions.
+The decisions and approaches are documented in [ENGINEERING-CHALLENGES.md](ENGINEERING-CHALLENGES.md).
 
-**4. Application architecture**
+## Testing and quality assurance
 
-The application separates frontend presentation from backend business logic through REST API communication.
+The project includes multiple testing layers:
 
-**5. Testing**
+- Django automated tests for backend behaviour.
+- Vitest and React Testing Library for frontend behaviour.
+- Playwright for browser-level workflows.
+- ESLint for frontend code checks.
+- Vite production builds.
 
-The project uses backend and frontend tests to validate functionality and reduce regressions.
+Actual outcomes, unresolved issues and test dates belong in the [Final Test Report](FINAL-TEST-REPORT.md). This case study does not substitute for that evidence.
 
-### Deployment
+## Deployment approach
 
-The portfolio demonstration uses:
+The project is configured for a no-paid-service demonstration deployment where free tiers are available:
 
-- Cloudflare Pages.
-- Render.
-- Neon PostgreSQL.
+- Cloudflare Pages for the frontend.
+- Render for the Django backend using Waitress.
+- Neon PostgreSQL when a hosted PostgreSQL database is configured.
 
-The deployment uses free-tier services and is subject to their limitations.
+Free hosting plans have limitations. The project should be presented as a portfolio demonstration, not as a guarantee of production-grade availability.
 
-### What I Learned
+## Project evidence
 
-Through this project, I developed practical experience with:
+Add genuine screenshots from the running application to `screenshots/`.
 
-- Full-stack application architecture.
-- React application development.
+Recommended evidence includes:
+
+- Homepage.
+- Product catalogue.
+- Product details.
+- Shopping bag.
+- Registration and login.
+- Checkout.
+- Customer account.
+- Administrative dashboard.
+- Inventory management.
+- Mobile layouts.
+
+See [SCREENSHOTS.md](SCREENSHOTS.md).
+
+## What I learned
+
+Working on LuxeLane strengthened my experience with:
+
+- Full-stack application development.
+- React component and page organisation.
 - Django REST Framework.
-- PostgreSQL.
 - REST API integration.
-- JWT authentication.
+- Authentication and permissions.
+- Relational data modelling.
+- Cart, order and inventory workflows.
 - Payment gateway integration.
-- Database relationships.
-- Inventory and order management.
 - Automated testing.
-- Application security.
-- Deployment and environment configuration.
-- Technical documentation.
+- Deployment configuration.
+- Technical writing and project presentation.
 
-### Project Links
+## Project links
 
-Live Demo: YOUR_LIVE_FRONTEND_URL
+- **GitHub repository:** https://github.com/agbowosomy-maker/LuxeLane-Boutique
+- **Live demonstration:** Add the verified public URL here, if the application is currently deployed.
 
-GitHub Repository: YOUR_GITHUB_REPOSITORY_URL
+## Conclusion
 
-### Screenshots
+LuxeLane Boutique brings together frontend design, backend engineering, database operations, payment integration and automated testing in one e-commerce project.
 
-Add screenshots of the actual completed application here.
-
-### Conclusion
-
-LuxeLane Boutique demonstrates the application of software engineering principles to a practical e-commerce use case.
-
-It brings together user interface development, backend business logic, database management, third-party integrations, testing and deployment in one portfolio project.
+It represents a practical application of software engineering concepts to a multi-feature retail platform.

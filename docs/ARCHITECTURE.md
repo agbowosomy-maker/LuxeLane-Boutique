@@ -1,113 +1,177 @@
 
 # LuxeLane Boutique — System Architecture
 
-## 1. Overview
+## 1. Architecture overview
 
-LuxeLane Boutique follows a full-stack client-server architecture.
+LuxeLane Boutique uses a client-server architecture.
 
-The React frontend communicates with a Django REST Framework backend through HTTP requests.
+The React frontend communicates with the Django REST Framework backend through HTTP API requests. The backend validates incoming requests, applies authentication and permission rules, executes business logic and reads or writes application data.
 
-The backend handles authentication, business logic, data validation, order processing, inventory management and payment verification.
+The configured relational database stores persistent records.
 
-PostgreSQL stores application data.
-
-## 2. Architecture Diagram
+## 2. System context
 
 ```mermaid
 flowchart TD
-    A[Customer / Administrator] --> B[React Frontend]
+    Customer[Customer] --> Frontend[React Frontend]
+    Admin[Administrator] --> Frontend
 
-    B --> C[Axios API Client]
-    C --> D[Django REST Framework API]
+    Frontend --> Router[React Router]
+    Router --> APIClient[Axios API Client]
+    APIClient --> API[Django REST Framework API]
 
-    D --> E[Authentication and Permissions]
-    D --> F[Business Logic]
-    D --> G[PostgreSQL Database]
+    API --> Auth[Authentication and Permissions]
+    API --> Services[Application Logic]
+    Services --> Database[(Configured Database)]
 
-    F --> H[Product Catalogue]
-    F --> I[Shopping Cart]
-    F --> J[Orders and Inventory]
-    F --> K[Payments]
-    F --> L[Reviews and Loyalty]
-    F --> M[Administration]
+    Services --> Payment[Paystack]
+    Services --> Media[Configured Media Storage]
+    Services --> Email[Configured Email Provider]
 
-    K --> N[Paystack]
-    F --> O[Email Provider]
-    F --> P[Cloudinary, if configured]
-
-    B --> Q[Google Analytics / Meta Pixel]
-    D --> R[Sentry Monitoring]
+    Frontend --> Analytics[Optional Analytics]
+    API --> Monitoring[Optional Error Monitoring]
 ```
 
-## 3. Frontend Responsibilities
+Optional services are only active when their required configuration is present.
 
-The React application handles:
+## 3. Frontend layer
 
-- User interface rendering.
-- Navigation and routing.
-- Product discovery.
-- Shopping cart interactions.
-- Form validation and feedback.
-- Customer account interfaces.
-- Checkout presentation.
-- Administrative interfaces.
-- Analytics event collection.
+The frontend is built with React and Vite.
 
-The frontend does not independently determine trusted order totals or payment status.
+Its responsibilities include:
 
-## 4. Backend Responsibilities
+- Rendering customer and administrative interfaces.
+- Managing client-side navigation.
+- Displaying catalogue and product information.
+- Handling shopping bag interactions.
+- Collecting and validating form input.
+- Managing authentication-related interface state.
+- Communicating with backend API endpoints.
+- Displaying loading, success and error states.
+- Providing responsive layouts.
 
-Django and Django REST Framework handle:
+The frontend is not the trusted authority for payment status, inventory availability or final order totals.
 
-- API endpoints.
-- Authentication and authorisation.
-- Product and category data.
-- Cart persistence.
-- Coupon validation.
-- Checkout and order creation.
-- Payment initialisation and verification.
-- Inventory updates.
-- Order fulfilment.
-- Customer reviews.
-- Administrative operations.
-- Email notifications.
+## 4. Backend layer
 
-## 5. Database
+The backend uses Django and Django REST Framework.
 
-PostgreSQL stores persistent application records.
+Its responsibilities include:
 
-The main application areas include:
+- Exposing API endpoints.
+- Validating request data.
+- Authenticating users.
+- Enforcing permissions.
+- Managing catalogue and product data.
+- Handling shopping cart operations.
+- Processing checkout and order creation.
+- Initialising and verifying payments.
+- Managing inventory-related operations.
+- Supporting administrative operations.
+- Returning structured API responses.
 
-- Accounts
-- Catalogue
-- Cart
-- Orders
-- Payments
-- Inventory
-- Reviews
-- Returns
-- Loyalty
-- Consultations
-- Analytics
+Business rules that affect persistent data or financial outcomes belong on the backend.
 
-## 6. Payment Flow
+## 5. Authentication and permissions
 
-1. Customer submits checkout details.
-2. Backend validates the cart and calculates the order total.
-3. Backend creates the order and payment record.
-4. Backend initialises the Paystack transaction.
-5. Customer completes the test payment.
-6. Backend verifies the transaction.
-7. The webhook signature is validated.
-8. Payment and order records are updated.
-9. Inventory is adjusted once after successful verification.
+The application uses JSON Web Token authentication through Simple JWT.
 
-The frontend redirect alone must never mark an order as paid.
+Protected customer and administrative operations must be authorised by the backend. Frontend route protection improves the user experience but does not replace API permission checks.
 
-## 7. Deployment Architecture
+Sensitive credentials are stored in environment configuration and must not be embedded in frontend source code.
 
-- Frontend: Cloudflare Pages.
-- Backend: Render using Waitress.
-- Database: Neon PostgreSQL.
+## 6. Payment architecture
 
-The deployment is intended for portfolio demonstration and testing.
+The payment flow is designed around backend verification.
+
+```mermaid
+sequenceDiagram
+    actor Customer
+    participant UI as React Frontend
+    participant API as Django API
+    participant DB as Database
+    participant Paystack
+
+    Customer->>UI: Submit checkout
+    UI->>API: Send checkout details
+    API->>API: Validate cart and calculate total
+    API->>DB: Create order/payment records
+    API->>Paystack: Initialise transaction
+    Paystack-->>API: Return transaction details
+    API-->>UI: Return payment authorisation data
+    UI->>Paystack: Customer completes test payment
+    Paystack-->>UI: Return payment result
+    UI->>API: Request payment verification
+    API->>Paystack: Verify transaction
+    Paystack-->>API: Return verified transaction
+    API->>DB: Update payment/order state
+    Paystack->>API: Send webhook event
+    API->>API: Validate webhook and handle duplicate events
+    API->>DB: Apply any outstanding fulfilment once
+    API-->>UI: Return verified order status
+```
+
+The exact ordering and responsibilities must be checked against the current payment implementation. The important security principle is that a browser redirect is not proof of payment.
+
+## 7. Data layer
+
+The application supports SQLite for local development when no `DATABASE_URL` is supplied and PostgreSQL when a database URL is configured.
+
+In production, the settings require a database URL.
+
+The main data domains include:
+
+- Accounts.
+- Product catalogue.
+- Shopping cart.
+- Orders.
+- Payments.
+- Inventory.
+- Reviews.
+- Returns.
+- Loyalty and promotions.
+- Consultations.
+- Administration.
+
+See `DATABASE.md` for the conceptual data overview.
+
+## 8. Static and media files
+
+WhiteNoise is configured for serving collected static files.
+
+Media storage is configurable. Cloudinary-related storage settings are present in the backend configuration, so deployment behaviour depends on the environment and storage configuration.
+
+Do not assume that files stored on an ephemeral hosting filesystem will persist indefinitely.
+
+## 9. Deployment model
+
+The documented demonstration arrangement is:
+
+| Component | Intended service |
+|---|---|
+| Frontend | Cloudflare Pages |
+| Backend | Render |
+| WSGI server | Waitress |
+| Database | Neon PostgreSQL |
+| Static files | WhiteNoise |
+| Media | Configured storage backend |
+
+This is a deployment target, not proof that every service is currently live.
+
+## 10. Security boundaries
+
+Important boundaries include:
+
+- Browser code must not contain backend secrets.
+- Backend endpoints must enforce permissions.
+- The backend must calculate trusted order totals.
+- Payment status must be verified with the payment provider.
+- Webhook signatures must be validated.
+- Duplicate payment events must not cause duplicate fulfilment.
+- Environment files and database backups must not be distributed publicly.
+
+## 11. Architecture limitations
+
+This document presents the system at a high level. It does not replace the Django source code, URL configuration, settings or model definitions.
+
+For exact endpoint paths, model relationships and enabled integrations, inspect the current implementation and its environment configuration.

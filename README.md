@@ -1,201 +1,165 @@
 
 # LuxeLane Boutique
 
-A modern fashion and beauty e-commerce platform built to deliver a seamless online shopping experience.
+A full-stack fashion and beauty e-commerce platform built with React, Django REST Framework and PostgreSQL.
 
-LuxeLane Boutique brings fashion, beauty, product discovery, shopping cart management, secure checkout, order tracking and customer account management together in one platform.
+LuxeLane Boutique brings product discovery, shopping bag management, customer accounts, checkout, payment verification and store administration into one application.
 
-## Project Overview
+## Overview
 
-LuxeLane Boutique is a full-stack e-commerce application designed around a modern fashion and beauty retail experience.
+LuxeLane Boutique is a fashion and beauty retail application developed as a practical software engineering project.
 
-The platform provides customers with the ability to discover products, explore brands and categories, manage their shopping bags, apply promotions, complete checkout, track orders and manage their accounts.
+The customer-facing experience supports browsing products, viewing product details and variants, managing a shopping bag, registering and signing in, checking out and viewing order information.
 
-It also includes an administrative system for managing products, inventory, orders, customers and business analytics.
+The administrative side provides tools for managing store operations, including products, inventory, orders and other supported business areas.
 
-## Key Features
+The application separates frontend presentation from backend business logic through a REST API.
 
-### Customer Experience
-- Responsive homepage and product discovery.
-- Product catalogue with search, filtering and sorting.
-- Product detail pages.
+## Features
+
+### Customer experience
+- Responsive storefront and product discovery.
+- Product catalogue, categories and product details.
 - Product variants and selection.
-- Shopping cart management.
-- Wishlist functionality.
-- Promotional codes and loyalty features.
-- Checkout and delivery selection.
-- Paystack payment integration in test mode.
+- Shopping bag management.
+- Guest and authenticated shopping experiences.
 - Customer registration and authentication.
-- Order history and order tracking.
-- Order receipts.
-- Product reviews.
-- Return requests.
-- Back-in-stock alerts.
-- Consultation requests.
-- Editorial content.
+- Cart recovery functionality.
+- Checkout and delivery information.
+- Paystack payment initialisation and backend verification.
+- Order history and customer account features.
+- Additional shopping and customer features implemented in the application.
 
-### Administration
+### Store administration
 - Administrative dashboard.
-- Sales and business analytics.
-- Product management.
+- Product and catalogue management.
 - Inventory management.
-- Order fulfilment.
-- Refund management.
-- Customer and review management.
-- Consultation management.
-- Editorial content management.
+- Order management and fulfilment.
+- Additional administrative tools available in the application.
 
-### Technical Features
-- REST API architecture.
-- JWT authentication.
-- PostgreSQL database.
-- Backend payment verification.
-- Transaction-safe inventory operations.
-- API throttling.
-- Static asset optimisation.
-- SEO metadata and structured data.
-- Analytics integration.
-- Error monitoring.
-- Automated tests and continuous integration.
+### Engineering
+- React single-page application.
+- Django REST Framework API.
+- JWT-based authentication.
+- Relational database support.
+- Backend validation of important business operations.
+- Payment verification and webhook handling.
+- Automated backend and frontend tests.
+- Playwright browser testing.
+- Static asset handling with WhiteNoise.
+- Environment-based configuration.
 
-## Technology Stack
+## Technology stack
 
-### Frontend
-- React
-- JavaScript (ES6+)
-- HTML5
-- CSS3
-- React Router
-- Axios
-- React Helmet Async
-- Lucide React
-- Recharts
-- Vite
-
-### Backend
-- Python
-- Django
-- Django REST Framework
-- SimpleJWT
-- Waitress
-- WhiteNoise
-
-### Database
-- PostgreSQL
-
-### Integrations
-- Paystack
-- Cloudinary (where configured)
-- Resend or another configured email provider
-- Google Analytics 4
-- Meta Pixel
-- Sentry
-- WhatsApp Click-to-Chat
-
-### Testing
-- Django testing framework
-- Vitest
-- React Testing Library
-- Playwright
-- Coverage reporting
-
-## Design System
-
-LuxeLane Boutique uses a consistent visual identity.
-
-| Element | Colour |
+| Area | Technologies |
 |---|---|
-| Warm Alabaster | #FAF8F5 |
-| Crisp Ivory | #FFFFFF |
-| Soft Sand | #F1ECE6 |
-| Deep Espresso Charcoal | #181512 |
-| Warm Taupe Gray | #6E655F |
-| Burnished Champagne Gold | #B8864B |
-| Terracotta Rose | #A8383B |
-| Subtle Linen | #E5DFD7 |
-| Sage Emerald | #2E6F40 |
+| Frontend | React, JavaScript, Vite |
+| Routing | React Router |
+| API communication | Axios |
+| UI utilities | Lucide React, Recharts |
+| Backend | Python, Django, Django REST Framework |
+| Authentication | Simple JWT |
+| Database | SQLite for local development; PostgreSQL when `DATABASE_URL` is configured |
+| Application server | Waitress |
+| Static files | WhiteNoise |
+| Payments | Paystack |
+| Testing | Django tests, Vitest, React Testing Library, Playwright |
 
-Typography:
-- Playfair Display: editorial headings and brand presentation.
-- Inter: body text, navigation, product names, prices and buttons.
+Optional integrations such as Cloudinary, analytics and monitoring depend on environment configuration. They should not be assumed to be active in every deployment.
 
-## Project Structure
+## Design system
+
+LuxeLane uses a warm, editorial visual identity.
+
+| Token | Colour |
+|---|---|
+| Warm Alabaster | `#FAF8F5` |
+| Crisp Ivory | `#FFFFFF` |
+| Soft Sand | `#F1ECE6` |
+| Deep Espresso Charcoal | `#181512` |
+| Warm Taupe Gray | `#6E655F` |
+| Burnished Champagne Gold | `#B8864B` |
+| Terracotta Rose | `#A8383B` |
+| Subtle Linen | `#E5DFD7` |
+| Sage Emerald | `#2E6F40` |
+
+**Typography**
+- Playfair Display — editorial headings, brand presentation and section titles.
+- Inter — body text, navigation, product names, prices and buttons.
+
+## Project structure
 
 ```text
-LuxeLane-Boutique/
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── components/
-│       ├── context/
-│       ├── hooks/
-│       ├── pages/
-│       ├── services/
-│       ├── styles/
-│       ├── utils/
-│       └── App.jsx
-│
+LuxeLane Boutique/
 ├── backend/
 │   ├── config/
-│   ├── core/
-│   ├── accounts/
-│   ├── catalog/
-│   ├── cart/
-│   ├── orders/
-│   ├── payments/
-│   ├── inventory/
-│   ├── reviews/
-│   ├── returns/
-│   ├── loyalty/
-│   ├── consultations/
-│   ├── analytics/
-│   └── admin_dashboard/
-│
+│   ├── apps/
+│   ├── manage.py
+│   └── requirements.txt
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── styles/
+│   │   └── utils/
+│   ├── e2e/
+│   ├── package.json
+│   └── vite.config.js
 ├── docs/
-├── .github/
+│   ├── screenshots/
+│   ├── API.md
+│   ├── ARCHITECTURE.md
+│   ├── DATABASE.md
+│   ├── DEPLOYMENT.md
+│   ├── ENGINEERING-CHALLENGES.md
+│   ├── ENVIRONMENT.md
+│   ├── FINAL-TEST-REPORT.md
+│   ├── PORTFOLIO-CASE-STUDY.md
+│   └── SCREENSHOTS.md
 └── README.md
 ```
 
-The structure above describes the main project areas. Check the repository for the exact current folder and file names.
+The structure is a high-level guide. The repository itself is the source of truth for exact application modules and files.
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+### Requirements
 
-Install:
-
-- Python 3.11 or a compatible version used by the project.
-- Node.js and npm.
-- PostgreSQL.
+- Python version compatible with the backend dependencies.
+- Node.js version compatible with the frontend dependencies.
 - Git.
+- PostgreSQL for a PostgreSQL-backed environment.
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/agbowosomy-maker/LuxeLane-Boutique
-cd LuxeLane-Boutique
+git clone https://github.com/agbowosomy-maker/LuxeLane-Boutique.git
+cd "LuxeLane Boutique"
 ```
 
-### 2. Backend setup
+### 2. Configure the backend
 
 ```bash
 cd backend
-
-python -m venv venv
+python -m venv .venv
 ```
 
 Activate the environment.
 
-Windows:
+Windows PowerShell:
 
 ```powershell
-venv\Scripts\activate
+.venv\Scripts\Activate.ps1
 ```
 
 macOS/Linux:
 
 ```bash
-source venv/bin/activate
+source .venv/bin/activate
 ```
 
 Install dependencies:
@@ -204,136 +168,136 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Create your local environment file using the project's environment variable documentation.
+Create a local `.env` file using the variable reference in `docs/ENVIRONMENT.md`. Do not copy private credentials into the repository.
 
-Run migrations:
+Run database migrations:
 
 ```bash
 python manage.py migrate
 ```
 
-Create an administrator:
+Create an administrator account if required:
 
 ```bash
 python manage.py createsuperuser
 ```
 
-Start Django:
+Start the local development server:
 
 ```bash
 python manage.py runserver
 ```
 
-### 3. Frontend setup
+The backend will normally be available at `http://127.0.0.1:8000/`.
 
-Open another terminal:
+### 3. Configure the frontend
+
+Open a second terminal:
 
 ```bash
 cd frontend
 npm install
+```
+
+Create the local frontend environment file using `frontend/.env.example` and configure the API base URL.
+
+Start Vite:
+
+```bash
 npm run dev
 ```
 
-Open the local URL displayed by Vite in your browser.
-
-## Environment Variables
-
-The application uses environment variables for configuration and sensitive credentials.
-
-Never commit `.env` files, payment secrets, database credentials, API keys or private tokens.
-
-See:
-
-- [Environment Configuration](docs/ENVIRONMENT.md)
-
-## API Documentation
-
-The backend exposes REST API endpoints for authentication, products, carts, orders, payments, inventory and administration.
-
-See:
-
-- [API Reference](docs/API.md)
-
-## Architecture
-
-See:
-
-- [System Architecture](docs/ARCHITECTURE.md)
-- [Database Overview](docs/DATABASE.md)
+Open the local URL printed by Vite.
 
 ## Testing
 
-Backend:
+### Backend
+
+From the `backend` directory:
 
 ```bash
-cd backend
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-Frontend:
+If the project test settings are required:
 
 ```bash
-cd frontend
+python manage.py test --settings=config.settings_test
+```
+
+### Frontend
+
+From the `frontend` directory:
+
+```bash
 npm run lint
 npm run test:run
 npm run test:coverage
 npm run build
 ```
 
-Run the Playwright tests using the scripts configured in the frontend package.json.
+### Browser tests
+
+```bash
+npx playwright install
+npm run e2e
+```
+
+The Playwright configuration defines the browser projects and test execution settings. Run the suite against the correctly configured local application.
+
+See `docs/TESTING.md` for additional testing guidance if present in the repository.
+
+## Payment safety
+
+Paystack integration must be demonstrated using test-mode credentials.
+
+The backend is responsible for verifying payment status. A frontend redirect or callback alone must never be treated as proof of successful payment.
+
+Never publish a Paystack secret key or use the portfolio demonstration to collect real customer payments.
 
 ## Deployment
 
-The project uses a zero-cost deployment configuration for demonstration and portfolio purposes:
+The project is designed around a no-paid-service deployment approach where free tiers are available:
 
-- Cloudflare Pages for the frontend.
-- Render for the Django backend using Waitress.
-- Neon for PostgreSQL.
+- Frontend: Cloudflare Pages.
+- Backend: Render, served with Waitress.
+- PostgreSQL: Neon, when configured.
 
-Free-tier availability and limitations apply.
+Free-tier availability, storage behaviour, service sleep policies and usage limits can change. Check the provider's current terms before deployment.
 
-See:
+See `docs/DEPLOYMENT.md`.
 
-- [Deployment Guide](docs/DEPLOYMENT.md)
-
-## Security Considerations
-
-- Sensitive credentials are stored in environment variables.
-- Authentication is handled using JWT.
-- Administrative endpoints require appropriate permissions.
-- Payment verification takes place on the backend.
-- Payment webhooks are validated.
-- Order totals are calculated by the backend.
-- Inventory updates are protected against duplicate fulfilment.
-- API requests are subject to configured throttling.
-
-Paystack test mode is used for demonstration. Do not use the deployed demonstration environment to collect real customer payments.
-
-## Project Documentation
+## Documentation
 
 | Document | Description |
 |---|---|
-| Architecture | Application architecture |
-| API | REST API reference |
-| Database | Database structure |
-| Deployment | Hosting and deployment |
-| Environment | Environment variables |
-| Screenshots | Application screenshots |
-| Portfolio Case Study | Project presentation |
-| Final Test Report | Final quality assurance report |
+| [Architecture](docs/ARCHITECTURE.md) | Frontend, backend and integration overview |
+| [Database](docs/DATABASE.md) | Data domains and conceptual relationships |
+| [API](docs/API.md) | API reference |
+| [Environment](docs/ENVIRONMENT.md) | Configuration variables and secret handling |
+| [Deployment](docs/DEPLOYMENT.md) | Deployment setup |
+| [Testing](docs/TESTING.md) | Test strategy and commands |
+| [Screenshots](docs/SCREENSHOTS.md) | Visual application evidence |
+| [Engineering Challenges](docs/ENGINEERING-CHALLENGES.md) | Key implementation challenges and solutions |
+| [Portfolio Case Study](docs/PORTFOLIO-CASE-STUDY.md) | Project story and outcomes |
+| [Final Test Report](docs/FINAL-TEST-REPORT.md) | Verification results |
 
-## Project Status
+## Project status
 
-The project has progressed through its six-week development roadmap.
+LuxeLane Boutique has progressed through its development roadmap, including critical fixes, deployment and security work, frontend completion, final verification and portfolio presentation.
 
-The final documentation, presentation and verification activities are covered in Week 6, Phase 30.
+The final test report should be consulted for the actual verification results. Features should only be described as passed or production-ready when supported by completed tests and deployment evidence.
 
 ## Author
 
-SOMTOCHUKWU AGBOWO
+**Somtochukwu Agbowo**
 
 Advanced Diploma in Software Engineering (ADSE)
 
-GitHub: (https://github.com/agbowosomy-maker)
+- GitHub: https://github.com/agbowosomy-maker
+
+## Disclaimer
+
+This is a portfolio and demonstration project. Payment processing should remain in test mode unless a separate production-readiness review and all required business, security and operational arrangements have been completed.

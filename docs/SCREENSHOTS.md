@@ -1,47 +1,78 @@
 
-# LuxeLane Boutique — Screenshots
+# LuxeLane Boutique — Application Screenshots
 
-This document contains screenshots of the completed LuxeLane Boutique application.
+This folder contains genuine screenshots captured from the running LuxeLane Boutique application.
 
-## Customer Experience
+Screenshots should demonstrate the implemented interface and must not be mock-ups presented as working application screens.
+
+## Customer experience
 
 ### Homepage
 
-![LuxeLane Homepage](screenshots/homepage.png)
+![LuxeLane homepage](screenshots/homepage.png)
 
-### Product Catalogue
+### Product catalogue
 
-![Product Catalogue](screenshots/product-catalogue.png)
+![Product catalogue](screenshots/product-catalogue.png)
 
-### Product Details
+### Product details
 
-![Product Details](screenshots/product-details.png)
+![Product details](screenshots/product-details.png)
 
-### Shopping Bag
+### Shopping bag
 
-![Shopping Bag](screenshots/shopping-bag.png)
+![Shopping bag](screenshots/shopping-bag.png)
+
+### Registration
+
+![Customer registration](screenshots/registration.png)
 
 ### Checkout
 
 ![Checkout](screenshots/checkout.png)
 
-### Customer Account
+### Customer account
 
-![Customer Account](screenshots/customer-account.png)
+![Customer account](screenshots/customer-account.png)
 
 ## Administration
 
-### Admin Dashboard
+### Admin dashboard
 
-![Admin Dashboard](screenshots/admin-dashboard.png)
+![Admin dashboard](screenshots/admin-dashboard.png)
 
-### Inventory Management
+### Inventory management
 
-![Inventory Management](screenshots/inventory-management.png)
+![Inventory management](screenshots/inventory-management.png)
 
-## Notes
+## Responsive layouts
 
-- Screenshots represent the actual implemented application.
-- Demonstration accounts must not contain real customer information.
-- Payment screenshots must use test-mode data.
-- No secret keys, tokens or private information should appear in screenshots.
+### Mobile homepage
+
+![Mobile homepage](screenshots/mobile-homepage.png)
+
+### Mobile checkout
+
+![Mobile checkout](screenshots/mobile-checkout.png)
+
+## Screenshot requirements
+
+- Capture the actual running application.
+- Use realistic demonstration data.
+- Do not expose real customer information.
+- Do not include passwords, access tokens or secret keys.
+- Keep payment screenshots in test mode.
+- Avoid browser developer tools and unrelated desktop content in the captured area.
+- Use consistent browser zoom and viewport dimensions where possible.
+- Replace every missing or empty image file before publishing this documentation.
+
+## Suggested capture sizes
+
+| Screenshot type | Suggested viewport |
+|---|---:|
+| Desktop storefront | 1440 × 900 |
+| Desktop administration | 1440 × 900 |
+| Mobile storefront | 390 × 844 |
+| Mobile checkout | 390 × 844 |
+
+These are suggested capture dimensions, not claims about the application's tested breakpoints.
