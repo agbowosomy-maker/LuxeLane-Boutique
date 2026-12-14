@@ -1,13 +1,18 @@
 
-import { useCallback, useEffect, useState } from "react";
-import api from "../services/api";
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
+import api, {
+  saveTokens,
+  getRefreshToken,
+  clearTokens,
+} from "../services/api";
+
 import { AuthContext } from "../hooks/useAuth";
 
-const ACCESS_TOKEN_KEY =
-  import.meta.env.VITE_ACCESS_TOKEN_KEY || "accessToken";
-
-const REFRESH_TOKEN_KEY =
-  import.meta.env.VITE_REFRESH_TOKEN_KEY || "refreshToken";
 
 function extractUser(data) {
   if (!data) return null;
@@ -23,33 +28,39 @@ function extractUser(data) {
   return null;
 }
 
-function saveTokens(data) {
-  if (!data.access || !data.refresh) {
-    throw new Error("The login response did not contain both JWT tokens.");
-  }
 
-  localStorage.setItem(ACCESS_TOKEN_KEY, data.access);
-  localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh);
+function notifyAuthChanged() {
+  window.dispatchEvent(
+    new Event("auth:session-changed")
+  );
 }
+
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+
   const loadCurrentUser = useCallback(async () => {
     try {
       const response = await api.get("/auth/me/");
+
       const currentUser = extractUser(response.data);
 
       setUser(currentUser);
+
       return currentUser;
+
     } catch {
       setUser(null);
+
       return null;
+
     } finally {
       setLoading(false);
     }
   }, []);
+
 
   useEffect(() => {
     let isMounted = true;
@@ -61,10 +72,12 @@ export function AuthProvider({ children }) {
         if (isMounted) {
           setUser(extractUser(response.data));
         }
+
       } catch {
         if (isMounted) {
           setUser(null);
         }
+
       } finally {
         if (isMounted) {
           setLoading(false);
@@ -79,29 +92,58 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+
+  useEffect(() => {
+    function handleSessionExpired() {
+      setUser(null);
+      clearTokens();
+      notifyAuthChanged();
+    }
+
+    window.addEventListener(
+      "auth:session-expired",
+      handleSessionExpired
+    );
+
+    return () => {
+      window.removeEventListener(
+        "auth:session-expired",
+        handleSessionExpired
+      );
+    };
+  }, []);
+
+
   const login = useCallback(async (email, password) => {
     const response = await api.post("/auth/login/", {
       email: email.trim().toLowerCase(),
       password,
     });
 
-    saveTokens(response.data);
+    saveTokens(
+      response.data.access,
+      response.data.refresh
+    );
 
     const loggedInUser = extractUser(response.data);
 
     if (!loggedInUser) {
-      localStorage.removeItem(ACCESS_TOKEN_KEY);
-      localStorage.removeItem(REFRESH_TOKEN_KEY);
-      throw new Error("Login succeeded but no user information was returned.");
+      clearTokens();
+
+      throw new Error(
+        "Login succeeded but no user information was returned."
+      );
     }
 
     setUser(loggedInUser);
+    notifyAuthChanged();
 
     return loggedInUser;
   }, []);
 
+
   const logout = useCallback(async () => {
-    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+    const refreshToken = getRefreshToken();
 
     try {
       if (refreshToken) {
@@ -109,14 +151,17 @@ export function AuthProvider({ children }) {
           refresh: refreshToken,
         });
       }
+
     } catch {
-      // Continue clearing local authentication state.
+      // Local logout must still complete if the API is unavailable.
+
     } finally {
-      localStorage.removeItem(ACCESS_TOKEN_KEY);
-      localStorage.removeItem(REFRESH_TOKEN_KEY);
+      clearTokens();
       setUser(null);
+      notifyAuthChanged();
     }
   }, []);
+
 
   const value = {
     user,
@@ -126,6 +171,7 @@ export function AuthProvider({ children }) {
     logout,
     refreshUser: loadCurrentUser,
   };
+
 
   return (
     <AuthContext.Provider value={value}>

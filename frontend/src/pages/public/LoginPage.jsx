@@ -1,86 +1,144 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import api from "../../services/api";
+import {
+  Link,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
+
+import { useAuth } from "../../hooks/useAuth";
+
+import "../../styles/auth.css";
+
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: "", password: "" });
+
+  const { login, isAuthenticated } = useAuth();
+
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  function handleChange(e) {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+
+  function handleChange(event) {
+    setForm((previous) => ({
+      ...previous,
+      [event.target.name]: event.target.value,
+    }));
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
     setError("");
     setLoading(true);
 
     try {
-      const response = await api.post("/auth/login/", form);
-      
-      // Save tokens to localStorage
-      localStorage.setItem("access", response.data.access);
-      localStorage.setItem("refresh", response.data.refresh);
-      
-      // Redirect to account page or home
-      navigate("/account");
+      await login(form.email, form.password);
+
+      navigate("/account", {
+        replace: true,
+      });
+
     } catch (err) {
       setError(
-        err.response?.data?.detail || 
+        err.response?.data?.detail ||
+        err.response?.data?.non_field_errors?.[0] ||
         "Invalid email or password. Please try again."
       );
+
     } finally {
       setLoading(false);
     }
   }
 
+
+  if (isAuthenticated) {
+    return <Navigate to="/account" replace />;
+  }
+
+
   return (
     <main className="auth-page">
       <div className="auth-container">
         <h1>Welcome Back</h1>
-        <p>Sign in to your LuxeLane account.</p>
 
-        {error && <div className="auth-error">{error}</div>}
+        <p>
+          Sign in to your LuxeLane account.
+        </p>
 
-        <form onSubmit={handleSubmit} className="auth-form">
+        {error && (
+          <div
+            className="auth-error"
+            role="alert"
+          >
+            {error}
+          </div>
+        )}
+
+        <form
+          onSubmit={handleSubmit}
+          className="auth-form"
+        >
           <div className="auth-field">
-            <label htmlFor="email">Email address</label>
+            <label htmlFor="email">
+              Email address
+            </label>
+
             <input
               type="email"
               id="email"
               name="email"
               value={form.email}
               onChange={handleChange}
+              autoComplete="email"
               required
             />
           </div>
 
           <div className="auth-field">
             <div className="auth-label-row">
-              <label htmlFor="password">Password</label>
-              <Link to="/forgot-password" className="auth-forgot-link">
+              <label htmlFor="password">
+                Password
+              </label>
+
+              <Link
+                to="/forgot-password"
+                className="auth-forgot-link"
+              >
                 Forgot your password?
               </Link>
             </div>
+
             <input
               type="password"
               id="password"
               name="password"
               value={form.password}
               onChange={handleChange}
+              autoComplete="current-password"
               required
             />
           </div>
 
-          <button type="submit" disabled={loading}>
+          <button
+            type="submit"
+            disabled={loading}
+          >
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
         <p className="auth-redirect">
-          Don't have an account? <Link to="/register">Create one</Link>
+          Don't have an account?{" "}
+          <Link to="/register">
+            Create one
+          </Link>
         </p>
       </div>
     </main>

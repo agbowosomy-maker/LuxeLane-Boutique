@@ -46,6 +46,40 @@ CSRF_TRUSTED_ORIGINS = config(
 
 
 # --------------------------------------------------
+# CLOUDINARY CONFIGURATION
+# --------------------------------------------------
+
+CLOUDINARY_URL = config(
+    "CLOUDINARY_URL",
+    default="",
+).strip()
+
+CLOUDINARY_CLOUD_NAME = config(
+    "CLOUDINARY_CLOUD_NAME",
+    default="",
+).strip()
+
+CLOUDINARY_API_KEY = config(
+    "CLOUDINARY_API_KEY",
+    default="",
+).strip()
+
+CLOUDINARY_API_SECRET = config(
+    "CLOUDINARY_API_SECRET",
+    default="",
+).strip()
+
+USE_CLOUDINARY_STORAGE = bool(
+    CLOUDINARY_URL
+    or (
+        CLOUDINARY_CLOUD_NAME
+        and CLOUDINARY_API_KEY
+        and CLOUDINARY_API_SECRET
+    )
+)
+
+
+# --------------------------------------------------
 # INSTALLED APPLICATIONS
 # --------------------------------------------------
 
@@ -64,8 +98,6 @@ INSTALLED_APPS = [
     "corsheaders",
     "django_filters",
     "axes",
-    "cloudinary_storage",
-    "cloudinary",
 
     # Local applications
     "apps.core.apps.CoreConfig",
@@ -80,8 +112,14 @@ INSTALLED_APPS = [
     "apps.admin_dashboard.apps.AdminDashboardConfig",
     "apps.analytics.apps.AnalyticsConfig",
     "apps.consultations.apps.ConsultationsConfig",
-    "apps.editorial.apps.EditorialConfig"
+    "apps.editorial.apps.EditorialConfig",
 ]
+
+if USE_CLOUDINARY_STORAGE:
+    INSTALLED_APPS += [
+        "cloudinary_storage",
+        "cloudinary",
+    ]
 
 
 # --------------------------------------------------
@@ -337,31 +375,47 @@ USE_TZ = True
 
 
 # --------------------------------------------------
-# STATIC FILES (WHITENOISE)
+# STATIC FILES AND MEDIA STORAGE
 # --------------------------------------------------
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
-STORAGES = {
-    "default": {
-        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
-
-
-# --------------------------------------------------
-# CLOUDINARY CONFIGURATION
-# --------------------------------------------------
-
-CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": config("CLOUDINARY_CLOUD_NAME", default=""),
-    "API_KEY": config("CLOUDINARY_API_KEY", default=""),
-    "API_SECRET": config("CLOUDINARY_API_SECRET", default=""),
-}
+if USE_CLOUDINARY_STORAGE:
+    STORAGES = {
+        "default": {
+            "BACKEND": (
+                "cloudinary_storage.storage.MediaCloudinaryStorage"
+            ),
+        },
+        "staticfiles": {
+            "BACKEND": (
+                "whitenoise.storage."
+                "CompressedManifestStaticFilesStorage"
+            ),
+        },
+    }
+    CLOUDINARY_STORAGE = {
+        "CLOUD_NAME": CLOUDINARY_CLOUD_NAME,
+        "API_KEY": CLOUDINARY_API_KEY,
+        "API_SECRET": CLOUDINARY_API_SECRET,
+    }
+else:
+    STORAGES = {
+        "default": {
+            "BACKEND": (
+                "django.core.files.storage.FileSystemStorage"
+            ),
+        },
+        "staticfiles": {
+            "BACKEND": (
+                "whitenoise.storage."
+                "CompressedManifestStaticFilesStorage"
+            ),
+        },
+    }
 
 
 # --------------------------------------------------

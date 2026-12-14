@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import AbandonedCartLog
+from apps.admin_dashboard.permissions import IsLuxeLaneAdmin
 
 
 class CartRecoveryDetailView(APIView):
@@ -107,7 +108,10 @@ class RestoreAbandonedCartView(APIView):
 
 
 class AbandonedCartAnalyticsView(APIView):
-    permission_classes = [permissions.IsAdminUser]
+    permission_classes = [
+        permissions.IsAuthenticated,
+        IsLuxeLaneAdmin,
+    ]
 
     def get(self, request):
         qs = AbandonedCartLog.objects.all()

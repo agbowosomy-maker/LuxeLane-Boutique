@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import api from "../services/api";
+import api, { getAccessToken } from "../services/api";
 import { CartContext } from "./cartContextInstance";
 
 const GUEST_TOKEN_KEY = "luxelane_guest_cart_token";
@@ -38,9 +38,37 @@ export function CartProvider({ children }) {
   const [error, setError] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const isAuthenticated = Boolean(
-    localStorage.getItem("access")
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => Boolean(getAccessToken())
   );
+
+  useEffect(() => {
+    const syncAuthentication = () => {
+      setIsAuthenticated(Boolean(getAccessToken()));
+    };
+
+    window.addEventListener(
+      "auth:session-changed",
+      syncAuthentication
+    );
+
+    window.addEventListener(
+      "auth:session-expired",
+      syncAuthentication
+    );
+
+    return () => {
+      window.removeEventListener(
+        "auth:session-changed",
+        syncAuthentication
+      );
+
+      window.removeEventListener(
+        "auth:session-expired",
+        syncAuthentication
+      );
+    };
+  }, []);
 
   const saveGuestCart = useCallback((nextCart) => {
     localStorage.setItem(

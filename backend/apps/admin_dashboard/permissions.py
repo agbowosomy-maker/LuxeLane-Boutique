@@ -4,7 +4,8 @@ from rest_framework.permissions import BasePermission
 
 class IsLuxeLaneAdmin(BasePermission):
     """
-    Allows access only to authenticated LuxeLane administrators.
+    Allows access only to active, authenticated
+    LuxeLane staff administrators.
     """
 
     message = "Administrator access is required."
