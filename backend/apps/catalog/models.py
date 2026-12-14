@@ -74,6 +74,12 @@ class Category(models.Model):
         blank=True
     )
 
+    image = models.ImageField(
+        upload_to="categories/",
+        null=True,
+        blank=True
+    )
+
     parent = models.ForeignKey(
         "self",
         on_delete=models.SET_NULL,
@@ -251,9 +257,7 @@ class Product(models.Model):
 
 class ProductImage(models.Model):
     """
-    Stores product image URLs and display information.
-
-    Cloudinary integration will be added in a later phase.
+    Stores uploaded product images and display information.
     """
 
     product = models.ForeignKey(
@@ -270,7 +274,11 @@ class ProductImage(models.Model):
         related_name="images"
     )
 
-    image_url = models.URLField()
+    image = models.ImageField(
+        upload_to="products/",
+        null=True,
+        blank=True
+    )
 
     alt_text = models.CharField(
         max_length=255,

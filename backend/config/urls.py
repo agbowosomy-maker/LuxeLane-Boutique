@@ -1,4 +1,5 @@
-
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 
@@ -81,3 +82,6 @@ urlpatterns = [
         include("apps.consultations.admin_urls"),
     ),
 ]
+
+if settings.DEBUG and not getattr(settings, "USE_CLOUDINARY_STORAGE", False):
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

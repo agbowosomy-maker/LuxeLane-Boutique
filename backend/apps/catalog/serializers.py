@@ -19,13 +19,28 @@ class BrandSerializer(serializers.ModelSerializer):
 
 class CategorySerializer(serializers.ModelSerializer):
     parent_name = serializers.CharField(source="parent.name", read_only=True)
+    image = serializers.ImageField(
+        required=False,
+        allow_null=True,
+        validators=[validate_image_upload]
+    )
 
     class Meta:
         model = Category
         fields = [
-            "id", "name", "slug", "description", "parent",
+            "id", "name", "slug", "description", "image", "parent",
             "parent_name", "is_active",
         ]
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        if instance.image:
+            request = self.context.get("request")
+            if request:
+                representation["image"] = request.build_absolute_uri(instance.image.url)
+            else:
+                representation["image"] = instance.image.url
+        return representation
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
