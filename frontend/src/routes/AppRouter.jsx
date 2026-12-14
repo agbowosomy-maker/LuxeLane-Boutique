@@ -25,6 +25,8 @@ import ReturnRequestPage from "../pages/ReturnRequestPage";
 import MyReturnsPage from "../pages/MyReturnsPage";
 import ReturnDetailPage from "../pages/ReturnDetailPage";
 import LoginPage from "../pages/public/LoginPage"; // <-- NEW IMPORT
+import RegisterPage from "../pages/public/RegisterPage";
+import RecoverCartPage from "../pages/public/RecoverCartPage";
 
 // Account Pages
 import AccountDashboardPage from "../pages/account/AccountDashboardPage";
@@ -59,6 +61,11 @@ import AdminEditorialPage from "../pages/admin/AdminEditorialPage";
 import ProtectedRoute from "../components/ProtectedRoute";
 import AdminProtectedRoute from "../components/admin/AdminProtectedRoute";
 
+// eslint-disable-next-line react-refresh/only-export-components
+function PolicyAlias({ policy }) {
+  return <PolicyPage policyOverride={policy} />;
+}
+
 const router = createBrowserRouter([
   // ---------------------------------------------------------
   // CUSTOMER / PUBLIC ROUTES
@@ -88,12 +95,7 @@ const router = createBrowserRouter([
       },
       {
         path: "register",
-        element: (
-          <RoutePlaceholder
-            title="Create an Account"
-            description="Join the LuxeLane community."
-          />
-        ),
+        element: <RegisterPage />,
       },
 
       // Protected Account Routes
@@ -221,12 +223,7 @@ const router = createBrowserRouter([
       },
       {
         path: "recover-cart/:token",
-        element: (
-          <RoutePlaceholder
-            title="Recover Bag"
-            description="Restoring your saved shopping bag."
-          />
-        ),
+        element: <RecoverCartPage />,
       },
       {
         path: "consultations",
@@ -259,23 +256,23 @@ const router = createBrowserRouter([
       },
       {
         path: "shipping",
-        element: <RoutePlaceholder title="Shipping Information" description="Learn about delivery options." />,
+        element: <PolicyAlias policy="shipping" />,
       },
       {
         path: "returns",
-        element: <RoutePlaceholder title="Returns & Exchanges" description="Information about returns and exchanges." />,
+        element: <PolicyAlias policy="returns" />,
       },
       {
         path: "faq",
-        element: <RoutePlaceholder title="Frequently Asked Questions" description="Answers to common customer questions." />,
+        element: <FAQPage />,
       },
       {
         path: "privacy",
-        element: <RoutePlaceholder title="Privacy Policy" description="How LuxeLane handles customer information." />,
+        element: <PolicyAlias policy="privacy" />,
       },
       {
         path: "terms",
-        element: <RoutePlaceholder title="Terms & Conditions" description="The terms governing the use of LuxeLane." />,
+        element: <PolicyAlias policy="terms" />,
       },
       {
         path: "offline",

@@ -1,17 +1,24 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 
-function CampaignBanner({ image, eyebrow, title, description, link, label }) {
+function CampaignBanner({
+  eyebrow,
+  title,
+  description,
+  link,
+  label,
+  image,
+}) {
   return (
     <article className="campaign-banner">
-      <img
-        src={image}
-        alt=""
-        className="campaign-banner__image"
-        onError={(event) => {
-          event.currentTarget.style.display = "none";
-        }}
-      />
+      {image ? (
+        <img
+          src={image}
+          alt=""
+          className="campaign-banner__image"
+          onError={(event) => event.currentTarget.remove()}
+        />
+      ) : null}
 
       <div className="campaign-banner__content">
         <span className="eyebrow">{eyebrow}</span>

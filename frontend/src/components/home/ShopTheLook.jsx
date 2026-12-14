@@ -4,19 +4,14 @@ import { ArrowUpRight } from "lucide-react";
 function ShopTheLook() {
   return (
     <section className="shop-the-look">
-      <div className="shop-the-look__image-wrap">
-        <img
-          src="/images/luxelane/shop-the-look.jpg"
-          alt="A curated LuxeLane fashion look"
-          loading="lazy"
-          onError={(event) => {
-            event.currentTarget.style.display = "none";
-          }}
-        />
+      <div className="shop-the-look__visual" aria-hidden="true">
+        <span>THE ART OF EVERYDAY STYLE</span>
+        <div className="shop-the-look__visual-shape" />
       </div>
 
       <div className="shop-the-look__content">
         <span className="eyebrow">STYLE NOTES</span>
+
         <h2>More than an outfit. It's a feeling.</h2>
 
         <p>

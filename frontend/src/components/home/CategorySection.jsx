@@ -3,14 +3,6 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import api from "../../services/api";
 
-function getCategoryImage(category) {
-  if (category.image_url) return category.image_url;
-  if (category.image?.url) return category.image.url;
-  if (category.image) return category.image;
-
-  return `/images/luxelane/categories/${category.slug}.jpg`;
-}
-
 function CategorySection() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,13 +18,19 @@ function CategorySection() {
         });
 
         const data = response.data.results ?? response.data;
+
         setCategories(Array.isArray(data) ? data : []);
       } catch (err) {
-        if (err.name !== "CanceledError" && err.code !== "ERR_CANCELED") {
+        if (
+          err.name !== "CanceledError" &&
+          err.code !== "ERR_CANCELED"
+        ) {
           setError(true);
         }
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
@@ -71,21 +69,27 @@ function CategorySection() {
         </p>
       ) : (
         <div className="category-grid">
-          {categories.map((category) => (
+          {categories.map((category, index) => (
             <Link
               to={`/shop?category=${encodeURIComponent(category.slug)}`}
-              className="category-tile"
+              className={`category-tile category-tile--${index % 5}`}
               key={category.id}
             >
-              <img
-                src={getCategoryImage(category)}
-                alt={category.name}
-                className="category-tile__image"
-                loading="lazy"
-                onError={(event) => {
-                  event.currentTarget.style.display = "none";
-                }}
-              />
+              {category.image_url || category.image?.url || category.image ? (
+                <img
+                  src={
+                    category.image_url ||
+                    category.image?.url ||
+                    category.image
+                  }
+                  alt=""
+                  className="category-tile__image"
+                  loading="lazy"
+                  onError={(event) => {
+                    event.currentTarget.remove();
+                  }}
+                />
+              ) : null}
 
               <div className="category-tile__shade" />
 

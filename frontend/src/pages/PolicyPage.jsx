@@ -178,8 +178,9 @@ const policies = {
   },
 };
 
-function PolicyPage() {
-  const { policy } = useParams();
+function PolicyPage({ policyOverride }) {
+  const { policy: routePolicy } = useParams();
+  const policy = policyOverride || routePolicy;
   const page = policies[policy];
 
   if (!page) {

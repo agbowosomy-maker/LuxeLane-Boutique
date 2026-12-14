@@ -4,14 +4,11 @@ import { ArrowRight } from "lucide-react";
 function HeroSection() {
   return (
     <section className="hero-section">
-      <img
-        className="hero-section__image"
-        src="/images/luxelane/hero-fashion.jpg"
-        alt="LuxeLane fashion campaign"
-        onError={(event) => {
-          event.currentTarget.style.display = "none";
-        }}
-      />
+      <div className="hero-section__visual" aria-hidden="true">
+        <div className="hero-section__visual-shape hero-section__visual-shape--one" />
+        <div className="hero-section__visual-shape hero-section__visual-shape--two" />
+        <span>THE LUXELANE EDIT</span>
+      </div>
 
       <div className="hero-section__overlay" />
 
@@ -37,7 +34,10 @@ function HeroSection() {
             <ArrowRight size={17} />
           </Link>
 
-          <Link to="/shop?category=beauty" className="hero-section__secondary">
+          <Link
+            to="/shop?category=beauty"
+            className="hero-section__secondary"
+          >
             Discover beauty
           </Link>
         </div>

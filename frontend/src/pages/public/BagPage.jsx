@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
-import { ShoppingBag } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { ShoppingBag, CheckCircle2 } from "lucide-react";
 
 import useCart from "../../hooks/useCart";
 import CartItem from "../../components/cart/CartItem";
@@ -8,16 +8,20 @@ import SavedItems from "../../components/cart/SavedItems";
 import CouponForm from "../../components/promotions/CouponForm";
 import GiftOptions from "../../components/promotions/GiftOptions";
 import LoyaltyPanel from "../../components/promotions/LoyaltyPanel";
+import CartRecoveryConsent from "../../components/CartRecoveryConsent";
 
 import "../../styles/bag-page.css";
 
 export default function BagPage() {
   const { cart, loading, error, syncCart } = useCart();
+  const location = useLocation();
 
   if (loading) {
     return (
       <main className="bag-page">
-        <p className="bag-page__loading">Loading your shopping bag...</p>
+        <p className="bag-page__loading">
+          Loading your shopping bag...
+        </p>
       </main>
     );
   }
@@ -28,13 +32,18 @@ export default function BagPage() {
         <div>
           <span className="bag-page__eyebrow">YOUR SELECTION</span>
           <h1>Shopping bag</h1>
-          <p>
-            {cart.item_count} item(s) in your bag
-          </p>
+          <p>{cart.item_count} item(s) in your bag</p>
         </div>
 
         <Link to="/shop">Continue shopping</Link>
       </div>
+
+      {location.state?.recovered && (
+        <div className="bag-page__recovered" role="status">
+          <CheckCircle2 size={19} />
+          Your saved shopping bag has been restored.
+        </div>
+      )}
 
       {error && (
         <div className="bag-page__error" role="alert">
@@ -71,7 +80,6 @@ export default function BagPage() {
             <CartSummary cart={cart} />
           </div>
 
-          {/* NEW PROMOTIONS SECTION */}
           <div className="bag-page__promotions">
             <CouponForm />
             <LoyaltyPanel />
@@ -79,6 +87,10 @@ export default function BagPage() {
           </div>
 
           <SavedItems />
+
+          <div className="bag-page__recovery">
+            <CartRecoveryConsent />
+          </div>
         </>
       )}
     </main>

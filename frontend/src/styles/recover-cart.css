@@ -1,150 +1,129 @@
-
-.recover-page {
-  min-height: 75vh;
-  padding: 65px 20px;
-  background: #FAF8F5;
-}
-
-.recover-container {
-  max-width: 650px;
-  margin: 0 auto;
-}
-
-.recover-icon {
+.recover-cart-page {
+  min-height: 70vh;
   display: grid;
   place-items: center;
+  padding: 65px 18px 90px;
+  background: var(--color-background);
+}
+
+.recover-cart-card {
+  width: min(100%, 680px);
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.recover-cart-icon {
+  display: grid;
   width: 58px;
   height: 58px;
-  margin: 0 auto 25px;
-  background: #F1ECE6;
-  color: #B8864B;
+  margin-bottom: 24px;
+  place-items: center;
+  background: var(--color-surface-secondary);
+  color: var(--color-accent);
 }
 
-.recover-container > span {
-  display: block;
-  color: #B8864B;
-  text-align: center;
-  font-size: 10px;
-  letter-spacing: 3px;
+.recover-cart-eyebrow {
+  color: var(--color-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
 }
 
-.recover-container h1 {
-  margin: 15px 0;
-  color: #181512;
-  font-family: "Playfair Display", serif;
-  font-size: clamp(32px, 5vw, 45px);
-  text-align: center;
+.recover-cart-card h1 {
+  margin: 13px 0;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 500;
 }
 
-.recover-intro {
-  max-width: 450px;
-  margin: 0 auto 30px;
-  color: #6E655F;
-  font-size: 13px;
+.recover-cart-description,
+.recover-cart-note {
+  color: var(--color-text-secondary);
+  font-size: 0.86rem;
   line-height: 1.8;
-  text-align: center;
 }
 
-.recover-items {
-  background: #FFFFFF;
-  border: 1px solid #E5DFD7;
+.recover-cart-items {
+  margin: 25px 0;
+  border-top: 1px solid var(--color-border);
 }
 
-.recover-items article {
+.recover-cart-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.82rem;
+}
+
+.recover-cart-item > div {
+  display: grid;
+  gap: 5px;
+}
+
+.recover-cart-item strong {
+  font-weight: 600;
+}
+
+.recover-cart-item span {
+  color: var(--color-text-secondary);
+}
+
+.recover-cart-total {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  padding: 19px;
-  border-bottom: 1px solid #E5DFD7;
+  margin-bottom: 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
 }
 
-.recover-items strong,
-.recover-items small {
-  display: block;
-}
-
-.recover-items small {
-  margin-top: 6px;
-  color: #6E655F;
-  font-size: 12px;
-}
-
-.recover-items article > strong {
-  white-space: nowrap;
-  font-size: 13px;
-}
-
-.recover-total {
+.recover-cart-primary {
   display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 20px 0;
-  border-bottom: 1px solid #E5DFD7;
-}
-
-.recover-total span {
-  color: #6E655F;
-  font-size: 13px;
-}
-
-.recover-total strong {
-  color: #181512;
-  font-size: 16px;
-}
-
-.recover-notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 20px 0;
-  color: #6E655F;
-}
-
-.recover-notice p {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-.recover-container > button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
   width: 100%;
-  padding: 16px;
-  border: none;
-  background: #181512;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 20px;
+  border: 0;
+  background: var(--color-primary);
   color: #FFFFFF;
   font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.recover-container > button:disabled {
-  opacity: 0.6;
+.recover-cart-primary:hover:not(:disabled) {
+  background: var(--color-accent);
+}
+
+.recover-cart-primary:disabled {
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
-.recover-shop-link {
+.recover-cart-secondary {
   display: block;
   margin-top: 20px;
-  color: #6E655F;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
   text-align: center;
-  font-size: 12px;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.recover-error {
+.recover-cart-error {
+  margin: 20px 0;
+  padding: 14px;
+  background: #FBEEEE;
   color: #A8383B;
-  font-size: 13px;
+  font-size: 0.84rem;
+  line-height: 1.7;
 }
 
-.recover-state {
-  min-height: 60vh;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 12px;
-  padding: 30px;
-  text-align: center;
+.recover-cart-loading {
+  color: var(--color-text-secondary);
 }
