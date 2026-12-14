@@ -1,8 +1,8 @@
-
 from pathlib import Path
 from decouple import config, Csv
 from datetime import timedelta
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from config.monitoring import initialise_sentry
 
 initialise_sentry()
@@ -64,6 +64,8 @@ INSTALLED_APPS = [
     "corsheaders",
     "django_filters",
     "axes",
+    "cloudinary_storage",
+    "cloudinary",
 
     # Local applications
     "apps.core.apps.CoreConfig",
@@ -202,6 +204,7 @@ FRONTEND_URL = config(
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -277,17 +280,27 @@ ASGI_APPLICATION = "config.asgi.application"
 # DATABASE
 # --------------------------------------------------
 
-DATABASE_URL = config(
-    "DATABASE_URL",
-    default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
-)
+DATABASE_URL = config("DATABASE_URL", default="")
 
-DATABASES = {
-    "default": dj_database_url.parse(
-        DATABASE_URL,
-        conn_max_age=600
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            ssl_require=not DEBUG,
+        )
+    }
+elif not DEBUG:
+    raise ImproperlyConfigured(
+        "DATABASE_URL is required in production."
     )
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # --------------------------------------------------
@@ -324,11 +337,31 @@ USE_TZ = True
 
 
 # --------------------------------------------------
-# STATIC FILES
+# STATIC FILES (WHITENOISE)
 # --------------------------------------------------
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+
+# --------------------------------------------------
+# CLOUDINARY CONFIGURATION
+# --------------------------------------------------
+
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": config("CLOUDINARY_CLOUD_NAME", default=""),
+    "API_KEY": config("CLOUDINARY_API_KEY", default=""),
+    "API_SECRET": config("CLOUDINARY_API_SECRET", default=""),
+}
 
 
 # --------------------------------------------------
