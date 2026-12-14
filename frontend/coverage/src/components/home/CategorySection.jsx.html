@@ -34,30 +34,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">55.55% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>15/27</span>
+                <span class='fraction'>15/20</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">18.18% </span>
+                <span class="strong">16.66% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>4/22</span>
+                <span class='fraction'>4/24</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">62.5% </span>
+                <span class="strong">71.42% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>5/8</span>
+                <span class='fraction'>5/7</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">63.63% </span>
+                <span class="strong">73.68% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>14/22</span>
+                <span class='fraction'>14/19</span>
             </div>
         
             
@@ -179,17 +179,13 @@
 <a name='L103'></a><a href='#L103'>103</a>
 <a name='L104'></a><a href='#L104'>104</a>
 <a name='L105'></a><a href='#L105'>105</a>
-<a name='L106'></a><a href='#L106'>106</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -207,13 +203,19 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -264,7 +266,13 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -289,14 +297,6 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import api from "../../services/api";
 &nbsp;
-function <span class="fstat-no" title="function not covered" >getCategoryImage(</span>category) {
-<span class="cstat-no" title="statement not covered" >  if (category.image_url) <span class="cstat-no" title="statement not covered" >return category.image_url;</span></span>
-<span class="cstat-no" title="statement not covered" >  if (category.image?.url) <span class="cstat-no" title="statement not covered" >return category.image.url;</span></span>
-<span class="cstat-no" title="statement not covered" >  if (category.image) <span class="cstat-no" title="statement not covered" >return category.image;</span></span>
-&nbsp;
-<span class="cstat-no" title="statement not covered" >  return `/images/luxelane/categories/${category.slug}.jpg`;</span>
-}
-&nbsp;
 function CategorySection() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -312,13 +312,19 @@ function CategorySection() {
         });
 &nbsp;
         const data = <span class="cstat-no" title="statement not covered" >response.data.results ?? response.data;</span>
+&nbsp;
         setCategories(Array.isArray(data) ? data : []);
       } catch (err) {
-        <span class="missing-if-branch" title="if path not taken" >I</span>if (err.name !== "CanceledError" &amp;&amp; <span class="branch-1 cbranch-no" title="branch not covered" >err.code !== "ERR_CANCELED")</span> {
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (
+          err.name !== "CanceledError" &amp;&amp;
+<span class="branch-1 cbranch-no" title="branch not covered" >          err.code !== "ERR_CANCELED"</span>
+        ) {
 <span class="cstat-no" title="statement not covered" >          setError(true);</span>
         }
       } finally {
-        <span class="missing-if-branch" title="if path not taken" >I</span>if (!controller.signal.aborted) <span class="cstat-no" title="statement not covered" >setLoading(false);</span>
+        <span class="missing-if-branch" title="if path not taken" >I</span>if (!controller.signal.aborted) {
+<span class="cstat-no" title="statement not covered" >          setLoading(false);</span>
+        }
       }
     }
 &nbsp;
@@ -357,21 +363,27 @@ function CategorySection() {
         &lt;/p&gt;
       ) : (
         &lt;div className="category-grid"&gt;
-          {categories.<span class="fstat-no" title="function not covered" >map((c</span>ategory) =&gt; (
+          {categories.<span class="fstat-no" title="function not covered" >map((c</span>ategory, index) =&gt; (
 <span class="cstat-no" title="statement not covered" >            &lt;Link</span>
               to={`/shop?category=${encodeURIComponent(category.slug)}`}
-              className="category-tile"
+              className={`category-tile category-tile--${index % 5}`}
               key={category.id}
             &gt;
-              &lt;img
-                src={getCategoryImage(category)}
-                alt={category.name}
-                className="category-tile__image"
-                loading="lazy"
-<span class="fstat-no" title="function not covered" >                onError={(e</span>vent) =&gt; {
-<span class="cstat-no" title="statement not covered" >                  event.currentTarget.style.display = "none";</span>
-                }}
-              /&gt;
+              {category.image_url || category.image?.url || category.image ? (
+                &lt;img
+                  src={
+                    category.image_url ||
+                    category.image?.url ||
+                    category.image
+                  }
+                  alt=""
+                  className="category-tile__image"
+                  loading="lazy"
+<span class="fstat-no" title="function not covered" >                  onError={(e</span>vent) =&gt; {
+<span class="cstat-no" title="statement not covered" >                    event.currentTarget.remove();</span>
+                  }}
+                /&gt;
+              ) : null}
 &nbsp;
               &lt;div className="category-tile__shade" /&gt;
 &nbsp;
@@ -396,7 +408,7 @@ export default CategorySection;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-13T13:05:54.755Z
+                at 2026-12-14T09:55:35.486Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

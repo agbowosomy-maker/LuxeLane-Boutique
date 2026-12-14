@@ -36,7 +36,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>0/2</span>
             </div>
         
             
@@ -48,16 +48,16 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">100% </span>
+                <span class="strong">0% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/0</span>
+                <span class='fraction'>0/1</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/1</span>
+                <span class='fraction'>0/2</span>
             </div>
         
             
@@ -446,10 +446,11 @@
 <a name='L370'></a><a href='#L370'>370</a>
 <a name='L371'></a><a href='#L371'>371</a>
 <a name='L372'></a><a href='#L372'>372</a>
-<a name='L373'></a><a href='#L373'>373</a>
-<a name='L374'></a><a href='#L374'>374</a>
-<a name='L375'></a><a href='#L375'>375</a>
-<a name='L376'></a><a href='#L376'>376</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L373'></a><a href='#L373'>373</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -513,14 +514,7 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -851,6 +845,8 @@ import ReturnRequestPage from "../pages/ReturnRequestPage";
 import MyReturnsPage from "../pages/MyReturnsPage";
 import ReturnDetailPage from "../pages/ReturnDetailPage";
 import LoginPage from "../pages/public/LoginPage"; // &lt;-- NEW IMPORT
+import RegisterPage from "../pages/public/RegisterPage";
+import RecoverCartPage from "../pages/public/RecoverCartPage";
 &nbsp;
 // Account Pages
 import AccountDashboardPage from "../pages/account/AccountDashboardPage";
@@ -885,6 +881,11 @@ import AdminEditorialPage from "../pages/admin/AdminEditorialPage";
 import ProtectedRoute from "../components/ProtectedRoute";
 import AdminProtectedRoute from "../components/admin/AdminProtectedRoute";
 &nbsp;
+// eslint-disable-next-line react-refresh/only-export-components
+function <span class="fstat-no" title="function not covered" >PolicyAlias(</span>{ policy }) {
+<span class="cstat-no" title="statement not covered" >  return &lt;PolicyPage policyOverride={policy} /&gt;;</span>
+}
+&nbsp;
 const router = <span class="cstat-no" title="statement not covered" >createBrowserRouter([</span>
   // ---------------------------------------------------------
   // CUSTOMER / PUBLIC ROUTES
@@ -914,12 +915,7 @@ const router = <span class="cstat-no" title="statement not covered" >createBrows
       },
       {
         path: "register",
-        element: (
-          &lt;RoutePlaceholder
-            title="Create an Account"
-            description="Join the LuxeLane community."
-          /&gt;
-        ),
+        element: &lt;RegisterPage /&gt;,
       },
 &nbsp;
       // Protected Account Routes
@@ -1047,12 +1043,7 @@ const router = <span class="cstat-no" title="statement not covered" >createBrows
       },
       {
         path: "recover-cart/:token",
-        element: (
-          &lt;RoutePlaceholder
-            title="Recover Bag"
-            description="Restoring your saved shopping bag."
-          /&gt;
-        ),
+        element: &lt;RecoverCartPage /&gt;,
       },
       {
         path: "consultations",
@@ -1085,23 +1076,23 @@ const router = <span class="cstat-no" title="statement not covered" >createBrows
       },
       {
         path: "shipping",
-        element: &lt;RoutePlaceholder title="Shipping Information" description="Learn about delivery options." /&gt;,
+        element: &lt;PolicyAlias policy="shipping" /&gt;,
       },
       {
         path: "returns",
-        element: &lt;RoutePlaceholder title="Returns &amp; Exchanges" description="Information about returns and exchanges." /&gt;,
+        element: &lt;PolicyAlias policy="returns" /&gt;,
       },
       {
         path: "faq",
-        element: &lt;RoutePlaceholder title="Frequently Asked Questions" description="Answers to common customer questions." /&gt;,
+        element: &lt;FAQPage /&gt;,
       },
       {
         path: "privacy",
-        element: &lt;RoutePlaceholder title="Privacy Policy" description="How LuxeLane handles customer information." /&gt;,
+        element: &lt;PolicyAlias policy="privacy" /&gt;,
       },
       {
         path: "terms",
-        element: &lt;RoutePlaceholder title="Terms &amp; Conditions" description="The terms governing the use of LuxeLane." /&gt;,
+        element: &lt;PolicyAlias policy="terms" /&gt;,
       },
       {
         path: "offline",
@@ -1206,7 +1197,7 @@ export default router;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-13T13:05:54.755Z
+                at 2026-12-14T09:55:35.486Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

@@ -34,16 +34,16 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">60% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>3/5</span>
+                <span class='fraction'>4/6</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">50% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>3/6</span>
+                <span class='fraction'>4/8</span>
             </div>
         
             
@@ -55,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">60% </span>
+                <span class="strong">66.66% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>3/5</span>
+                <span class='fraction'>4/6</span>
             </div>
         
             
@@ -159,7 +159,19 @@
 <a name='L83'></a><a href='#L83'>83</a>
 <a name='L84'></a><a href='#L84'>84</a>
 <a name='L85'></a><a href='#L85'>85</a>
-<a name='L86'></a><a href='#L86'>86</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -173,6 +185,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
@@ -183,7 +197,14 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">2x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -244,8 +265,11 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Link } from "react-router-dom";
-import { ShoppingBag } from "lucide-react";
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Link, useLocation } from "react-router-dom";
+import { ShoppingBag, CheckCircle2 } from "lucide-react";
 &nbsp;
 import useCart from "../../hooks/useCart";
 import CartItem from "../../components/cart/CartItem";
@@ -254,16 +278,20 @@ import SavedItems from "../../components/cart/SavedItems";
 import CouponForm from "../../components/promotions/CouponForm";
 import GiftOptions from "../../components/promotions/GiftOptions";
 import LoyaltyPanel from "../../components/promotions/LoyaltyPanel";
+import CartRecoveryConsent from "../../components/CartRecoveryConsent";
 &nbsp;
 import "../../styles/bag-page.css";
 &nbsp;
 export default function BagPage() {
   const { cart, loading, error, syncCart } = useCart();
+  const location = useLocation();
 &nbsp;
   <span class="missing-if-branch" title="if path not taken" >I</span>if (loading) {
 <span class="cstat-no" title="statement not covered" >    return (</span>
       &lt;main className="bag-page"&gt;
-        &lt;p className="bag-page__loading"&gt;Loading your shopping bag...&lt;/p&gt;
+        &lt;p className="bag-page__loading"&gt;
+          Loading your shopping bag...
+        &lt;/p&gt;
       &lt;/main&gt;
     );
   }
@@ -274,13 +302,18 @@ export default function BagPage() {
         &lt;div&gt;
           &lt;span className="bag-page__eyebrow"&gt;YOUR SELECTION&lt;/span&gt;
           &lt;h1&gt;Shopping bag&lt;/h1&gt;
-          &lt;p&gt;
-            {cart.item_count} item(s) in your bag
-          &lt;/p&gt;
+          &lt;p&gt;{cart.item_count} item(s) in your bag&lt;/p&gt;
         &lt;/div&gt;
 &nbsp;
         &lt;Link to="/shop"&gt;Continue shopping&lt;/Link&gt;
       &lt;/div&gt;
+&nbsp;
+      {location.state?.recovered &amp;&amp; (
+<span class="branch-1 cbranch-no" title="branch not covered" >        &lt;div className="bag-page__recovered" role="status"&gt;</span>
+          &lt;CheckCircle2 size={19} /&gt;
+          Your saved shopping bag has been restored.
+        &lt;/div&gt;
+      )}
 &nbsp;
       {error &amp;&amp; (
 <span class="branch-1 cbranch-no" title="branch not covered" >        &lt;div className="bag-page__error" role="alert"&gt;</span>
@@ -317,7 +350,6 @@ export default function BagPage() {
             &lt;CartSummary cart={cart} /&gt;
           &lt;/div&gt;
 &nbsp;
-          {/* NEW PROMOTIONS SECTION */}
           &lt;div className="bag-page__promotions"&gt;
             &lt;CouponForm /&gt;
             &lt;LoyaltyPanel /&gt;
@@ -325,6 +357,10 @@ export default function BagPage() {
           &lt;/div&gt;
 &nbsp;
           &lt;SavedItems /&gt;
+&nbsp;
+          &lt;div className="bag-page__recovery"&gt;
+            &lt;CartRecoveryConsent /&gt;
+          &lt;/div&gt;
         &lt;/&gt;
       )}
     &lt;/main&gt;
@@ -336,7 +372,7 @@ export default function BagPage() {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-13T13:05:54.755Z
+                at 2026-12-14T09:55:35.486Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
