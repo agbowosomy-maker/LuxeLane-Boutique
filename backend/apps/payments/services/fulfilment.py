@@ -6,8 +6,15 @@ from django.utils import timezone
 
 from apps.orders.models import Order
 from apps.payments.models import Payment
-from apps.payments.services.email_integration import queue_payment_confirmation
-from apps.cart.services.abandonment import mark_cart_recovered
+
+from apps.payments.services.email_integration import (
+    queue_payment_confirmation,
+)
+
+from apps.cart.services.abandonment import (
+    mark_cart_recovered,
+)
+
 from apps.cart.models import Cart
 
 
@@ -17,41 +24,67 @@ class PaymentVerificationError(Exception):
 
 def verify_payment_data(payment, data):
     """
-    Compare Paystack's verified response with our saved payment.
+    Validate Paystack's server-verified transaction data
+    against the locally stored payment.
     """
 
-    expected_amount = int(payment.amount * Decimal("100"))
+    expected_amount = int(
+        (
+            payment.amount * Decimal("100")
+        ).quantize(Decimal("1"))
+    )
 
     if data.get("reference") != payment.reference:
-        raise PaymentVerificationError("Payment reference mismatch.")
+        raise PaymentVerificationError(
+            "Payment reference mismatch."
+        )
 
     if data.get("status") != "success":
-        raise PaymentVerificationError("Payment was not successful.")
+        raise PaymentVerificationError(
+            "Payment was not successful."
+        )
 
-    if data.get("currency") != "NGN":
-        raise PaymentVerificationError("Payment currency mismatch.")
+    if data.get("currency") != payment.currency:
+        raise PaymentVerificationError(
+            "Payment currency mismatch."
+        )
 
-    if int(data.get("amount", -1)) != expected_amount:
-        raise PaymentVerificationError("Payment amount mismatch.")
+    try:
+        received_amount = int(
+            data.get("amount", -1)
+        )
+    except (TypeError, ValueError):
+        received_amount = -1
+
+    if received_amount != expected_amount:
+        raise PaymentVerificationError(
+            "Payment amount mismatch."
+        )
 
     if data.get("domain") not in ("test", "live"):
-        raise PaymentVerificationError("Invalid payment environment.")
+        raise PaymentVerificationError(
+            "Invalid payment environment."
+        )
 
     return True
 
 
 def deduct_order_inventory(order):
     """
-    Deduct stock for each order item.
-
-    This implementation assumes ProductVariant.stock_quantity is
-    the stock source whenever a variant exists. For products without
-    variants, it uses Product.stock_quantity if that field exists.
+    Deduct stock under database row locks after
+    successful payment verification.
     """
 
-    from apps.catalog.models import Product, ProductVariant
+    from apps.catalog.models import (
+        Product,
+        ProductVariant,
+    )
 
-    for item in order.items.select_related("product", "variant"):
+    for item in order.items.select_related(
+        "product",
+        "variant",
+    ):
+
         if item.variant_id:
             variant = (
                 ProductVariant.objects
@@ -64,7 +97,9 @@ def deduct_order_inventory(order):
                     f"Insufficient stock for {item.product_name}."
                 )
 
-            ProductVariant.objects.filter(pk=variant.pk).update(
+            ProductVariant.objects.filter(
+                pk=variant.pk
+            ).update(
                 stock_quantity=F("stock_quantity") - item.quantity
             )
 
@@ -85,20 +120,25 @@ def deduct_order_inventory(order):
                     f"Insufficient stock for {item.product_name}."
                 )
 
-            Product.objects.filter(pk=product.pk).update(
+            Product.objects.filter(
+                pk=product.pk
+            ).update(
                 stock_quantity=F("stock_quantity") - item.quantity
             )
 
 
 def record_coupon_redemption(order):
     """
-    Record coupon use only after payment succeeds.
+    Record coupon usage once for a successfully paid order.
     """
 
     if not order.coupon_code:
         return
 
-    from apps.cart.models import Coupon, CouponRedemption
+    from apps.cart.models import (
+        Coupon,
+        CouponRedemption,
+    )
 
     coupon = (
         Coupon.objects
@@ -106,8 +146,10 @@ def record_coupon_redemption(order):
         .get(code=order.coupon_code)
     )
 
-    # Do not exceed the global usage limit.
-    if coupon.max_uses and coupon.usage_count >= coupon.max_uses:
+    if (
+        coupon.max_uses
+        and coupon.usage_count >= coupon.max_uses
+    ):
         raise PaymentVerificationError(
             "The coupon usage limit has been reached."
         )
@@ -128,7 +170,7 @@ def record_coupon_redemption(order):
 
 def process_loyalty_for_paid_order(order):
     """
-    Connect this to the existing Phase 12 loyalty service.
+    Process loyalty points only for successfully paid orders.
     """
 
     if not order.user_id:
@@ -146,7 +188,6 @@ def process_loyalty_for_paid_order(order):
             order_reference=str(order.reference),
         )
 
-    # Award on merchandise spend after discounts.
     eligible_spend = max(
         Decimal("0.00"),
         order.subtotal
@@ -165,7 +206,10 @@ def process_loyalty_for_paid_order(order):
 @transaction.atomic
 def fulfil_successful_payment(payment_id, data):
     """
-    Mark a payment and order as paid exactly once.
+    Atomically mark a verified payment and its order as paid.
+
+    Repeated verification of the same successful payment
+    does not repeat inventory or loyalty processing.
     """
 
     payment = (
@@ -183,33 +227,49 @@ def fulfil_successful_payment(payment_id, data):
 
     verify_payment_data(payment, data)
 
-    # Duplicate webhook/callback: do not deduct stock or award points again.
-    if order.payment_status == Order.PaymentStatus.PAID:
-        return order
-
     if payment.status == Payment.Status.SUCCESS:
         return order
+
+    if order.payment_status == Order.PaymentStatus.PAID:
+        raise PaymentVerificationError(
+            "This order has already been paid using another payment attempt."
+        )
 
     if order.payment_status != Order.PaymentStatus.PENDING:
         raise PaymentVerificationError(
             "This order is not awaiting payment."
         )
 
-    # Inventory, coupon and loyalty updates happen in this transaction.
+    # All fulfilment actions happen within this transaction.
     deduct_order_inventory(order)
+
     record_coupon_redemption(order)
+
     process_loyalty_for_paid_order(order)
 
     payment.status = Payment.Status.SUCCESS
-    payment.provider_transaction_id = str(data.get("id", ""))
+
+    payment.provider_transaction_id = str(
+        data.get("id", "")
+    )
+
     payment.channel = data.get("channel", "")
-    payment.gateway_response = data.get("gateway_response", "")
+
+    payment.gateway_response = data.get(
+        "gateway_response",
+        "",
+    )
+
     payment.paid_at = timezone.now()
+
     payment.raw_response = data
+
     payment.save()
 
     order.payment_status = Order.PaymentStatus.PAID
+
     order.status = Order.Status.PROCESSING
+
     order.save(
         update_fields=[
             "payment_status",
@@ -218,21 +278,28 @@ def fulfil_successful_payment(payment_id, data):
         ]
     )
 
-    # Queue the email ONLY after the database commits successfully
     transaction.on_commit(
         lambda: queue_payment_confirmation(payment.pk)
     )
 
-    # Mark Abandoned Cart as Recovered ONLY after database commits
     def recover_abandoned_cart():
         cart = None
+
         if getattr(order, "source_cart_id", None):
-            cart = Cart.objects.filter(pk=order.source_cart_id).first()
+            cart = Cart.objects.filter(
+                pk=order.source_cart_id
+            ).first()
+
         if not cart and order.user_id:
-            cart = Cart.objects.filter(user_id=order.user_id).first()
+            cart = Cart.objects.filter(
+                user_id=order.user_id
+            ).first()
 
         if cart:
-            mark_cart_recovered(cart, order=order)
+            mark_cart_recovered(
+                cart,
+                order=order,
+            )
 
     transaction.on_commit(recover_abandoned_cart)
 

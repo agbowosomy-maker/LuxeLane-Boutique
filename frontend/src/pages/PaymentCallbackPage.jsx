@@ -1,7 +1,10 @@
-
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CheckCircle2, Clock3, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock3,
+  XCircle,
+} from "lucide-react";
 
 import api from "../services/api";
 import "../styles/payment-callback.css";
@@ -12,8 +15,9 @@ export default function PaymentCallbackPage() {
   const reference = searchParams.get("reference");
 
   const [state, setState] = useState("VERIFYING");
+
   const [message, setMessage] = useState(
-    "Checking your payment with Paystack..."
+    "Checking your payment directly with Paystack..."
   );
 
   useEffect(() => {
@@ -34,18 +38,31 @@ export default function PaymentCallbackPage() {
 
         if (!active) return;
 
-        setState("SUCCESS");
-        setMessage(
-          response.data.message ||
-          "Your payment has been verified."
-        );
+        if (
+          response.data?.payment_status === "PAID"
+        ) {
+          setState("SUCCESS");
+
+          setMessage(
+            response.data.message ||
+              "Your payment has been verified."
+          );
+        } else {
+          setState("PENDING");
+
+          setMessage(
+            response.data?.message ||
+              "Paystack has not confirmed this payment yet. Please check again."
+          );
+        }
       } catch (error) {
         if (!active) return;
 
         setState("PENDING");
+
         setMessage(
           error.response?.data?.detail ||
-          "We could not confirm your payment yet. Please check again."
+            "We could not confirm your payment yet. Please check again."
         );
       }
     }
@@ -59,15 +76,21 @@ export default function PaymentCallbackPage() {
 
   return (
     <main className="payment-callback">
-      {state === "VERIFYING" && <Clock3 size={54} />}
+      {state === "VERIFYING" && (
+        <Clock3 size={54} />
+      )}
 
       {state === "SUCCESS" && (
         <CheckCircle2 size={54} />
       )}
 
-      {state === "PENDING" && <Clock3 size={54} />}
+      {state === "PENDING" && (
+        <Clock3 size={54} />
+      )}
 
-      {state === "ERROR" && <XCircle size={54} />}
+      {state === "ERROR" && (
+        <XCircle size={54} />
+      )}
 
       <p className="payment-callback__eyebrow">
         PAYMENT STATUS
@@ -77,10 +100,10 @@ export default function PaymentCallbackPage() {
         {state === "SUCCESS"
           ? "Payment confirmed"
           : state === "VERIFYING"
-          ? "Verifying payment"
-          : state === "PENDING"
-          ? "Payment not confirmed yet"
-          : "Unable to verify payment"}
+            ? "Verifying payment"
+            : state === "PENDING"
+              ? "Payment not confirmed yet"
+              : "Unable to verify payment"}
       </h1>
 
       <p>{message}</p>
@@ -93,8 +116,8 @@ export default function PaymentCallbackPage() {
       )}
 
       {state === "SUCCESS" ? (
-        <Link to="/account/orders">
-          View your orders
+        <Link to="/track-order">
+          Continue to order tracking
         </Link>
       ) : (
         <Link to="/shop">

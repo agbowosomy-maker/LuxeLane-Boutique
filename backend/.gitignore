@@ -1,40 +1,70 @@
+# --------------------------------------------------
+# ENVIRONMENT FILES
+# --------------------------------------------------
 
-# Environment files
-/.env
-/.env.*
-!/.env.example
-!/.env.test
+.env
+.env.*
+!.env.example
+!.env.test
 
-# Python virtual environments
+
+# --------------------------------------------------
+# PYTHON VIRTUAL ENVIRONMENTS
+# --------------------------------------------------
+
 .venv/
 venv/
 env/
 
-# Python generated files
+
+# --------------------------------------------------
+# PYTHON GENERATED FILES
+# --------------------------------------------------
+
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
 
-# Django databases
+
+# --------------------------------------------------
+# DJANGO DATABASES
+# --------------------------------------------------
+
 db.sqlite3
 db.sqlite3-journal
-test_db.sqlite3
-test_test_db.sqlite3
 
-# Test and coverage output
+*.sqlite3
+*.sqlite3-journal
+
+luxelane_db
+
+
+# --------------------------------------------------
+# TESTING AND COVERAGE
+# --------------------------------------------------
+
 .coverage
 htmlcov/
 .pytest_cache/
 .tox/
 
-# Uploaded and generated files
+
+# --------------------------------------------------
+# MEDIA AND GENERATED FILES
+# --------------------------------------------------
+
 media/
 test_media/
 staticfiles/
 
-# IDE and operating system files
+
+# --------------------------------------------------
+# IDE AND OPERATING SYSTEM
+# --------------------------------------------------
+
 .vscode/
 .idea/
+
 .DS_Store
 Thumbs.db

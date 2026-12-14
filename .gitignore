@@ -1,44 +1,90 @@
-﻿# Python
+﻿# --------------------------------------------------
+# PYTHON
+# --------------------------------------------------
+
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
 .Python
 
-# Django
+
+# --------------------------------------------------
+# DJANGO
+# --------------------------------------------------
+
 *.log
 local_settings.py
-db.sqlite3
-media/
 
-# Virtual environments
+*.sqlite3
+*.sqlite3-journal
+
+luxelane_db
+db.sqlite3
+
+media/
+staticfiles/
+
+
+# --------------------------------------------------
+# VIRTUAL ENVIRONMENTS
+# --------------------------------------------------
+
 .venv/
 venv/
 env/
 
-# Environment variables and secrets
+
+# --------------------------------------------------
+# ENVIRONMENT VARIABLES AND SECRETS
+# --------------------------------------------------
+
 .env
 .env.*
+
 !.env.example
 
-# Node
+
+# --------------------------------------------------
+# NODE
+# --------------------------------------------------
+
 node_modules/
 dist/
 build/
 
-# Testing and coverage
+
+# --------------------------------------------------
+# TESTING AND COVERAGE
+# --------------------------------------------------
+
 .pytest_cache/
 .coverage
 htmlcov/
 
+playwright-report/
+test-results/
+
+
+# --------------------------------------------------
 # IDE
+# --------------------------------------------------
+
 .vscode/
 .idea/
 
-# Operating system
+
+# --------------------------------------------------
+# OPERATING SYSTEM
+# --------------------------------------------------
+
 .DS_Store
 Thumbs.db
 
-# Temporary files
+
+# --------------------------------------------------
+# TEMPORARY FILES
+# --------------------------------------------------
+
 *.tmp
 *.swp
